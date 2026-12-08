@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bifrost-bo"
+version = "0.1.0"
+description = "Bifurcation-Aware Multi-Fidelity Bayesian Optimization and Parallel-Certified Transfer for Ground-Truth-Free Visual SLAM"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "GPL-3.0-or-later"}
+authors = [{name = "Eduardo Pérez González"}]
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["bifrost*", "axisforge_bo*", "coupledharm*", "prism*"]

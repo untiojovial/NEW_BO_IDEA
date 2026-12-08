@@ -1,0 +1,226 @@
+{
+  "protocol_sha256_verified": true,
+  "budget_units": 16.0,
+  "archive_sources": 12,
+  "target_episodes": 80,
+  "method_summaries": {
+    "fontan_civera_gtf_bo": {
+      "episodes": 80,
+      "normalized_ate_mean": 0.8673411451954456,
+      "normalized_ate_ci95": [
+        0.8194235688478502,
+        0.9185032410333639
+      ],
+      "relative_ate_improvement_mean": -0.4105293614562552,
+      "relative_ate_improvement_ci95": [
+        -0.5187388287591155,
+        -0.3135080598714711
+      ],
+      "harm_rate_vs_incumbent_rho1": 0.3875,
+      "harm_rate_vs_incumbent_rho0": 0.35
+    },
+    "mala_acq_bo": {
+      "episodes": 80,
+      "normalized_ate_mean": 0.6646612859694081,
+      "normalized_ate_ci95": [
+        0.6243268384220934,
+        0.7096097540619096
+      ],
+      "relative_ate_improvement_mean": -0.08139133553490165,
+      "relative_ate_improvement_ci95": [
+        -0.1669440580988955,
+        -0.0018638424169123828
+      ],
+      "harm_rate_vs_incumbent_rho1": 0.2125,
+      "harm_rate_vs_incumbent_rho0": 0.1
+    },
+    "local_ba_bo": {
+      "episodes": 80,
+      "normalized_ate_mean": 0.8910304141565369,
+      "normalized_ate_ci95": [
+        0.8420091007254862,
+        0.9457484870601202
+      ],
+      "relative_ate_improvement_mean": -0.45200348193084744,
+      "relative_ate_improvement_ci95": [
+        -0.5678197410504291,
+        -0.35119634928640536
+      ],
+      "harm_rate_vs_incumbent_rho1": 0.425,
+      "harm_rate_vs_incumbent_rho0": 0.4
+    },
+    "uncertified_transfer_bo": {
+      "episodes": 80,
+      "normalized_ate_mean": 0.5637175285921627,
+      "normalized_ate_ci95": [
+        0.5198803011058694,
+        0.6154417861486569
+      ],
+      "relative_ate_improvement_mean": 0.09433435063813796,
+      "relative_ate_improvement_ci95": [
+        0.0016452751257841022,
+        0.16982876803215138
+      ],
+      "harm_rate_vs_incumbent_rho1": 0.0875,
+      "harm_rate_vs_incumbent_rho0": 0.1
+    },
+    "bifrost_bo": {
+      "episodes": 80,
+      "normalized_ate_mean": 0.5420955303785917,
+      "normalized_ate_ci95": [
+        0.504963533953955,
+        0.5839933719150833
+      ],
+      "relative_ate_improvement_mean": 0.13592352382380102,
+      "relative_ate_improvement_ci95": [
+        0.06713573999180568,
+        0.19321701197483077
+      ],
+      "harm_rate_vs_incumbent_rho1": 0.0375,
+      "harm_rate_vs_incumbent_rho0": 0.0375
+    }
+  },
+  "paired_vs_bifrost": {
+    "fontan_civera_gtf_bo": {
+      "normalized_ate_reduction_mean": 0.3252456148168538,
+      "normalized_ate_reduction_ci95": [
+        0.2637405947418523,
+        0.38724310969019876
+      ],
+      "wilcoxon_one_sided_p": 2.839699003470131e-12,
+      "win_rate": 0.8625
+    },
+    "mala_acq_bo": {
+      "normalized_ate_reduction_mean": 0.12256575559081632,
+      "normalized_ate_reduction_ci95": [
+        0.06568867525204268,
+        0.18169803777383636
+      ],
+      "wilcoxon_one_sided_p": 0.00012397725740295192,
+      "win_rate": 0.7125
+    },
+    "local_ba_bo": {
+      "normalized_ate_reduction_mean": 0.3489348837779452,
+      "normalized_ate_reduction_ci95": [
+        0.28083604494502246,
+        0.4195078090625664
+      ],
+      "wilcoxon_one_sided_p": 3.715850892023077e-12,
+      "win_rate": 0.8625
+    },
+    "uncertified_transfer_bo": {
+      "normalized_ate_reduction_mean": 0.021621998213570942,
+      "normalized_ate_reduction_ci95": [
+        -0.015108150675256624,
+        0.06182820767243378
+      ],
+      "wilcoxon_one_sided_p": 0.17257802497956243,
+      "win_rate": 0.2875
+    }
+  },
+  "coupling_certification": {
+    "alpha_risk": 0.2,
+    "gamma_confidence": 0.05,
+    "q": 8,
+    "n_per_stratum": 60,
+    "bifrost_vs_local": {
+      "counts": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "rates": [
+        0.0,
+        0.0167,
+        0.0,
+        0.0,
+        0.0167,
+        0.0167,
+        0.0333,
+        0.0167,
+        0.0333
+      ],
+      "accept_intervals": [
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "reject_intervals": [],
+      "upper_at_rho0": 0.09344332844481029,
+      "upper_at_rho1": 0.1559012766873628
+    },
+    "uncertified_transfer_vs_local": {
+      "counts": [
+        2,
+        2,
+        3,
+        2,
+        2,
+        5,
+        3,
+        3,
+        2
+      ],
+      "rates": [
+        0.0333,
+        0.0333,
+        0.05,
+        0.0333,
+        0.0333,
+        0.0833,
+        0.05,
+        0.05,
+        0.0333
+      ],
+      "accept_intervals": [
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "reject_intervals": [],
+      "upper_at_rho0": 0.1559012766873628,
+      "upper_at_rho1": 0.1559012766873628
+    },
+    "fontan_civera_vs_local": {
+      "counts": [
+        4,
+        0,
+        3,
+        3,
+        4,
+        4,
+        2,
+        3,
+        3
+      ],
+      "rates": [
+        0.0667,
+        0.0,
+        0.05,
+        0.05,
+        0.0667,
+        0.0667,
+        0.0333,
+        0.05,
+        0.05
+      ],
+      "accept_intervals": [
+        [
+          0.008,
+          1.0
+        ]
+      ],
+      "reject_intervals": [],
+      "upper_at_rho0": 0.2066206685505053,
+      "upper_at_rho1": 0.1820724377900442
+    }
+  }
+}

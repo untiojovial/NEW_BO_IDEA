@@ -1,0 +1,8 @@
+name = "bifrost_formal"
+version = "0.1.0"
+defaultTargets = ["BifrostFormal"]
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "BifrostFormal"
+roots = ["Rounds", "Sharpness", "Balance", "RoundsRefute", "QuotientMetric", "ParallelBalance", "BifrostFormal"]

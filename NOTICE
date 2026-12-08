@@ -1,0 +1,24 @@
+BIFROST-BO (`untiojovial/NEW_BO_IDEA`)
+Copyright (C) 2026 Eduardo Pérez González
+
+This repository is distributed under the GNU General Public License v3.0 or
+later (`GPL-3.0-or-later`; see `LICENSE`).
+
+Provenance of integrated own modules by the same author:
+- `axisforge_bo/`: CPU core snapshot from `untiojovial/AXISFORGE3D` (originally
+  Apache License 2.0, Copyright 2026 Eduardo Pérez González; compatible with
+  GPL-3.0-or-later redistribution).
+- `coupledharm/`: Coupling-harm Bernstein certification package from
+  `untiojovial/coupled-harm-bo` (originally Apache License 2.0, Copyright 2026
+  Eduardo Pérez González).
+- `prism/` and base files `Rounds.lean`, `Sharpness.lean`, `Balance.lean`,
+  `RoundsRefute.lean` in `formal/`: Decision-certification core from
+  `untiojovial/PRISM-BO` (GPL-3.0-or-later, Copyright 2026 Eduardo Pérez
+  González).
+- `bifrost/` and `formal/{QuotientMetric,ParallelBalance,BifrostFormal}.lean`:
+  New mathematical core, parallel primal-dual certification, quotient-metric
+  ground-truth-free SLAM loss, multi-fidelity BO pipeline, and Lean 4 proofs.
+
+No KITTI images or raw CC BY-NC-SA 3.0 reference trajectories are redistributed
+in this repository; `data/slam_panels_summary.json.gz` contains only derived
+scalar summary metrics and sealed execution timings.

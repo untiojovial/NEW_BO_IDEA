@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "BIFROST-BO: Bifurcation-Aware Multi-Fidelity Bayesian Optimization and Parallel-Certified Transfer for Ground-Truth-Free Visual SLAM"
+message: "If you use this software, formal proofs, or experimental protocols, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Pérez González"
+    given-names: "Eduardo"
+repository-code: "https://github.com/untiojovial/NEW_BO_IDEA"
+license: "GPL-3.0-or-later"
+version: "0.1.0"
+date-released: "2026-12-08"
+keywords:
+  - Bayesian optimization
+  - Visual SLAM
+  - Ground-truth-free tuning
+  - Explorable uncertainty
+  - Lean 4
+  - Coupled harm certification
