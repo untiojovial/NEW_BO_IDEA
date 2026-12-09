@@ -17,6 +17,13 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8.0"]
+figures = ["matplotlib>=3.8"]
+live-slam = [
+    "pyorbslam3==0.1.4",
+    "open3d==0.20.0",
+    "opencv-python-headless>=4.9",
+    "pillow>=10.0",
+]
 
 [tool.setuptools.packages.find]
 include = ["bifrost*", "axisforge_bo*", "coupledharm*", "prism*"]

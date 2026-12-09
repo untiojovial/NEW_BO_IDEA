@@ -68,3 +68,19 @@ Introducimos **`GP-p-Balance`** ([`bifrost/parallel_prism.py`](../bifrost/parall
    - **Al autorizar (`Prism.p_balance_authorize`):** $\mathrm{sp} \le 2(h+1)\,C^*(x, h)$ (óptima por el Teorema 9).
    - **Al refutar (`Prism.p_balance_refute_ratio`):** $\mathrm{sp} \le 2 n \rho_{\mathrm{cap}}\,R^*(x, h)$ ($2n R^*$ para $\rho_{\mathrm{cap}}=1$).
    - **Profundidad en oleadas (`Prism.p_balance_wave_bound`):** Si cada oleada despacha al menos $b$ consultas, el número de oleadas paralelas $w$ cumple $b \cdot w \le 2n$.
+
+---
+
+## 4. Consistencia de Ciclo Ida–Vuelta en $SE(3)$ para Odometría Densa Abierta
+
+Cuando $d_S(T_{\mathrm{cand},0}, T_{\mathrm{inc},0}) > \eta$ en odometría visual/RGB-D pura sin cierre de bucle ni *bundle adjustment* global (p. ej. `Open3D` RGB-D frame-a-frame), una configuración puede acumular una deriva suave a velocidad constante que no provoca picos de velocidad instantánea en $\mathfrak{se}(3)$ ni pérdida de cobertura.
+
+Resolvemos esta frontera con **cero *ground truth*** añadiendo un segundo nivel perezoso (*Stage 2*) que ejecuta únicamente **2 replays nominales hacia atrás** ($599 \to 300$) sobre las unidades tentativamente autorizadas por `QM-BA-GTF` con $d_S(T_{\mathrm{cand},0}, T_{\mathrm{inc},0}) > \eta$:
+
+1. **Cota inferior sin *Ground Truth* por histéresis ida–vuelta (`Prism.cycle_hysteresis_lower_bound` en [`formal/CycleConsistency.lean`](../formal/CycleConsistency.lean)):**  
+   Sea $T_{\mathrm{fwd}}(\theta)$ la trayectoria nominal hacia delante y $T_{\mathrm{bwd}}^{\mathrm{rev}}(\theta)$ la trayectoria nominal integrada hacia atrás y reindexada por fotograma global. En cualquier pseudométrica cociente $d_S$, para toda trayectoria real desconocida $T^*$:
+   $$d_S\!\big(T_{\mathrm{fwd}}(\theta),\, T_{\mathrm{bwd}}^{\mathrm{rev}}(\theta)\big) \;\le\; d_S\!\big(T_{\mathrm{fwd}}(\theta), T^*\big) + d_S\!\big(T_{\mathrm{bwd}}^{\mathrm{rev}}(\theta), T^*\big).$$
+   Por tanto, observar $d_S(T_{\mathrm{fwd}}, T_{\mathrm{bwd}}^{\mathrm{rev}}) \ge 2\delta$ **certifica matemáticamente sin *ground truth*** que al menos una de las dos integraciones nominales comete un error geométrico verdadero $\mathrm{ATE} \ge \delta$.
+
+2. **Visibilidad de derivas suaves invisibles para `GTF-ATE` (`Prism.cycle_detects_smooth_drift` en [`formal/CycleConsistency.lean`](../formal/CycleConsistency.lean)):**  
+   Bajo un sesgo direccional/escala suave $b(\theta)$ donde la integración directa acumula $\Delta^* + b(\theta) + \mathrm{sens}(\xi)$ y la integración inversa reindexada acumula $\Delta^* - b(\theta)$, el residuo `GTF-ATE` centrado en la nominal cancela $b(\theta)$ a `0`, mientras que el residuo de ciclo ida–vuelta vale exactamente $2\,b(\theta) = 2M$. En `Open3D Test` ($N = 11$, `Open3D 0.20.0` C++ real), esta puerta sin parámetros ajustados ($\Delta d_{\mathrm{hyst}} > \eta$ o $\Delta e_{\mathrm{loop}} > 2\eta$) reduce las falsas autorizaciones en la ventana auditada de `3/8` a **`1/8`**.

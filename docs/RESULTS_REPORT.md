@@ -62,3 +62,48 @@ Sobre **80 tareas SLAM independientes de 10 hiperparámetros** con presupuesto i
 - **`BIFROST-BO` vs. `Local-BA-BO`:** Tasas empíricas por estrato `[0,0 %, 1,7 %, 0,0 %, 0,0 %, 1,7 %, 1,7 %, 3,3 %, 1,7 %, 3,3 %]` $\implies$ **Certificado seguro en todo $\rho \in [0{,}000,\; 1{,}000]$** (cota superior simultánea 95 %: **`9,3 %`** en $\rho = 0$ y **`15,6 %`** en $\rho = 1$).
 - **`FontanCivera-GTF-BO` vs. `Local-BA-BO`:** Intervalo aceptado restringido a `[0,008, 1,000]` (**falla la certificación al 20 % cerca de $\rho = 0$** con cota superior **`20,7 %`**, mientras que evaluar solo en $\rho = 1$ habría dado `18,2 % < 20 %`, ilustrando exactamente la necesidad de la curva completa de acoplamiento de `coupledharm`).
 - **Sensibilidad al acoplamiento en `MALA-Acq-BO`:** Al pasar de semillas acopladas ($\rho = 1$) a semillas independientes ($\rho = 0$), la tasa de daño frente al incumbente cae de `21,2 %` a `10,0 %`, confirmando empíricamente que reportar un único régimen de acoplamiento distorsiona el riesgo real de transferencia/despliegue en más de un factor $2\times$.
+
+---
+
+## 4. Estudio D · ORB-SLAM3 C++ en vivo (BO 7D multifidelidad sobre 6 secuencias reales TUM RGB-D)
+
+Protocolo: 7 parámetros YAML reales de `ORB-SLAM3` (`nFeatures`, `scaleFactor`, `nLevels`, `iniThFAST`, `minThFAST`, `Stereo.ThDepth`, `System.thFarPoints`); ajuste **sin ground truth** en los frames `[0, 240)` (fidelidades de 96 / 156 / 240 frames para `BIFROST-BO`); presupuesto igualado $B = 4{,}5$; evaluación fuera de muestra en `[300, 600)` (`[273, 573)` en `freiburg1_desk`, que tiene 573 frames) contra el *motion capture*. Daño = colapso de *tracking*, $\Delta$ATE $> \eta = 1$ cm o caída de cobertura $> 5$ pp. Un colapso (cobertura $< 50\,\%$) se penaliza con ATE = 100 cm. Una semilla por secuencia.
+
+| Secuencia | Default | Fontán–Civera GTF-BO | MALA-BO | **BIFROST-BO** (puerta) |
+|---|---:|---:|---:|---:|
+| `fr1_xyz` | 1,08 | 1,25 | 1,08 | **1,06** (acepta) |
+| `fr1_rpy` | 1,68 | **colapso (cob. 10 %)** | **colapso (cob. 6 %)** | **1,62** (acepta) |
+| `fr1_desk` | 1,78 | **1,66** | 1,86 | 1,78 (rechaza → default) |
+| `fr3_structure_texture_near` | 1,56 | 1,02 | **0,87** | 0,93 (acepta) |
+| `fr3_structure_texture_far` | 1,46 | **1,14** | 1,20 | 1,26 (acepta) |
+| `fr3_nostructure_texture_near_withloop` | 1,10 | **1,07** | 1,34 | 1,26 (acepta) |
+| **Media (cm)** | 1,44 | 17,69 | 17,73 | **1,32** [IC BCa 95 % 1,09–1,58] |
+| **Mediana (cm)** | 1,51 | **1,19** | 1,27 | 1,26 |
+| **Dañinos / colapsos** | 0 / 0 | 1 / 1 | 1 / 1 | **0 / 0** |
+
+### Hallazgos positivos y límites (con igual peso)
+- **Positivo:** `BIFROST-BO` es el único optimizador sin ningún despliegue dañino ni pérdida de *tracking*; su peor regresión frente al default es `+0,16 cm` (dentro de $\eta$). Los dos métodos sin puerta colapsan en la secuencia de rotación rápida `fr1_rpy`.
+- **Límite:** cuando no colapsan, los métodos sin puerta son más agresivos. GTF-BO tiene menor mediana (1,19 frente a 1,26 cm) y mejora estrictamente (> 1 mm) en 3/6 secuencias, frente a 2/6 de `BIFROST-BO`. En `fr3_nostructure_texture_near_withloop` la puerta acepta un retador ligeramente peor que el default (+0,16 cm, no dañino según $\eta$).
+- **Potencia estadística:** 6 secuencias × 1 semilla no bastan para afirmar diferencias en el caso típico. La conclusión defendible es de **seguridad en el peor caso**, no de dominancia uniforme en ATE.
+
+Reproducción: `python -m experiments.run_live_orbslam3_bo --max-new-seqs 6` (datos en `/tmp/bifrost_live_slam`, con checkpoints por secuencia y por método). Salida: `results/study_d_live_orbslam3_bo.json`.
+
+---
+
+## 5. Estudio E · Consistencia de ciclo $SE(3)$ ida–vuelta con Open3D C++ (21 secuencias)
+
+Veto de segunda etapa, consultado de forma perezosa solo sobre las autorizaciones de `QM-BA-GTF`, con umbrales teóricos sin ajuste ($\Delta d_{\mathrm{hyst}} > \eta = 5$ mm o $\Delta e_{\mathrm{loop}} > 2\eta = 10$ mm) y *replays* hacia atrás reales (`599 → 300`) en `Open3D 0.20.0`.
+
+| Fase | Método | Dañinos autorizados (auditoría) | Inocuos autorizados (auditoría) |
+|---|---|---:|---:|
+| Test ($N = 11$) | Capped GTF Proxy | 3/8 | 0/3 |
+| | `QM-BA-GTF` (etapa 1) | 3/8 | 2/3 |
+| | **`QM-BA-GTF` + ciclo $SE(3)$** | **1/8** | 1/3 |
+| Dev ($N = 10$) | Capped GTF Proxy | 0/5 | 1/4 |
+| | `QM-BA-GTF` (etapa 1) | 0/5 | 4/4 |
+| | **`QM-BA-GTF` + ciclo $SE(3)$** | **0/5** | 3/4 |
+
+- **Positivo:** reduce en dos tercios las falsas autorizaciones en test (3/8 → 1/8). Respaldado por `Prism.cycle_hysteresis_lower_bound` y `Prism.cycle_detects_smooth_drift` (Lean 4, sin `sorry`).
+- **Límite:** compromiso seguridad–potencia explícito; se pierde una autorización inocua en test (2/3 → 1/3) y otra en dev (4/4 → 3/4).
+
+Reproducción: `python -m experiments.run_open3d_cycle_study`. Salida: `results/study_e_open3d_cycle.json`.

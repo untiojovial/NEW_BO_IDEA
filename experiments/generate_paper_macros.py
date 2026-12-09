@@ -104,6 +104,49 @@ def generate(repo_root: Path) -> None:
     macros["ScBernUpZeroFc"] = fmt_pct(cc["fontan_civera_vs_local"]["upper_at_rho0"])
     macros["ScBernUpOneFc"] = fmt_pct(cc["fontan_civera_vs_local"]["upper_at_rho1"])
 
+    sd_path = repo_root / "results" / "study_d_live_orbslam3_bo.json"
+    se_path = repo_root / "results" / "study_e_open3d_cycle.json"
+    sd = json.loads(sd_path.read_text(encoding="utf-8")) if sd_path.exists() else None
+    se = json.loads(se_path.read_text(encoding="utf-8")) if se_path.exists() else None
+
+    if sd is not None:
+        macros["SdSeqCount"] = str(len(sd["sequences"]))
+        macros["SdBudget"] = f"{float(sd['budget_units']):.1f}"
+        for mkey, mtag in (
+            ("default_orbslam3", "Def"),
+            ("fontan_civera_gtf_bo", "Fc"),
+            ("mala_acq_bo", "Mala"),
+            ("bifrost_bo", "Bf"),
+        ):
+            ms = sd["summaries"][mkey]
+            macros[f"Sd{mtag}MeanAteCm"] = fmt_num(ms["mean_heldout_ate_cm"], 2)
+            macros[f"Sd{mtag}MedAteCm"] = fmt_num(ms["median_heldout_ate_cm"], 2)
+            macros[f"Sd{mtag}HarmCount"] = str(ms["harmful_deployments"])
+            macros[f"Sd{mtag}CovPct"] = fmt_pct(ms["mean_heldout_coverage"])
+            deltas = [float(r["methods"][mkey]["delta_ate_m"]) for r in sd["sequences"]]
+            macros[f"Sd{mtag}Wins"] = str(sum(d < -1e-3 for d in deltas))
+            macros[f"Sd{mtag}WorstDeltaCm"] = fmt_num(100.0 * max(deltas), 2)
+            macros[f"Sd{mtag}Collapses"] = str(
+                sum(bool(r["methods"][mkey].get("heldout_tracking_failed", False)) for r in sd["sequences"])
+            )
+
+    if se is not None:
+        for ph, ptag in (("dev", "Dev"), ("test", "Test")):
+            for mkey, mtag in (
+                ("capped_gtf_proxy", "Old"),
+                ("qm_bagtf", "Qm"),
+                ("qm_bagtf_plus_cycle", "Cyc"),
+            ):
+                es = se["summaries"][ph][mkey]
+                macros[f"Se{ptag}{mtag}AudHarm"] = str(es["audit_authorized_harmful"])
+                macros[f"Se{ptag}{mtag}AudHarmTot"] = str(es["audit_total_harmful"])
+                macros[f"Se{ptag}{mtag}AudSafe"] = str(es["audit_authorized_harmless"])
+                macros[f"Se{ptag}{mtag}AudSafeTot"] = str(es["audit_total_harmless"])
+                macros[f"Se{ptag}{mtag}EvalHarm"] = str(es["eval_authorized_harmful"])
+                macros[f"Se{ptag}{mtag}EvalHarmTot"] = str(es["eval_total_harmful"])
+                macros[f"Se{ptag}{mtag}EvalSafe"] = str(es["eval_authorized_harmless"])
+                macros[f"Se{ptag}{mtag}EvalSafeTot"] = str(es["eval_total_harmless"])
+
     gen_dir = repo_root / "paper" / "generated"
     gen_dir.mkdir(parents=True, exist_ok=True)
 
@@ -187,6 +230,51 @@ def generate(repo_root: Path) -> None:
             f"{b_open}{fmt_pct(ms['harm_rate_vs_incumbent_rho0'])}\\%{b_close} \\\\\n"
         )
     (gen_dir / "table_study_c.tex").write_text("".join(t3), encoding="utf-8")
+
+    if sd is not None:
+        t4 = ["% Auto-generated Table 4 body (Live C++ ORB-SLAM3 7D BO)\n"]
+        labels_d = [
+            ("default_orbslam3", "Default ORB-SLAM3 TUM Settings~\\cite{campos2021orbslam3}"),
+            ("fontan_civera_gtf_bo", "Font\\'an--Civera GTF-BO~\\cite{fontan2024lookma}"),
+            ("mala_acq_bo", "MALA Acquisition BO~\\cite{garciabarcos2025advanced}"),
+            ("bifrost_bo", "\\textbf{BIFROST-BO (Ours: Live MF-KG + QM-BA-GTF)}"),
+        ]
+        n_seq = len(sd["sequences"])
+        for mkey, mlabel in labels_d:
+            ms = sd["summaries"][mkey]
+            bold = mkey == "bifrost_bo"
+            bo, bc = ("\\textbf{", "}") if bold else ("", "")
+            t4.append(
+                f"{mlabel} & {bo}{fmt_num(ms['mean_heldout_ate_cm'], 2)}{bc} & "
+                f"{bo}{fmt_num(ms['median_heldout_ate_cm'], 2)}{bc} & "
+                f"{bo}{ms['harmful_deployments']}/{n_seq}{bc} & "
+                f"{bo}{fmt_pct(ms['mean_heldout_coverage'])}\\%{bc} \\\\\n"
+            )
+        (gen_dir / "table_study_d.tex").write_text("".join(t4), encoding="utf-8")
+
+    if se is not None:
+        t5 = ["% Auto-generated Table 5 body (Real Open3D C++ Forward-Backward Cycle)\n"]
+        for ph, plabel in (("test", "Open3D Test ($N=11$)"), ("dev", "Open3D Dev ($N=10$)")):
+            for idx_m, (mkey, mlabel) in enumerate((
+                ("capped_gtf_proxy", "Capped GTF Proxy"),
+                ("qm_bagtf", "QM-BA-GTF (Stage 1)"),
+                ("qm_bagtf_plus_cycle", "\\textbf{QM-BA-GTF + $SE(3)$ Cycle}"),
+            )):
+                es = se["summaries"][ph][mkey]
+                bold = mkey == "qm_bagtf_plus_cycle"
+                bo, bc = ("\\textbf{", "}") if bold else ("", "")
+                row_lbl = plabel if idx_m == 0 else ""
+                t5.append(
+                    f"{row_lbl} & {mlabel} & "
+                    f"{bo}{es['audit_authorized_harmful']}/{es['audit_total_harmful']}{bc} & "
+                    f"{bo}{es['audit_authorized_harmless']}/{es['audit_total_harmless']}{bc} & "
+                    f"{bo}{es['eval_authorized_harmful']}/{es['eval_total_harmful']}{bc} & "
+                    f"{bo}{es['eval_authorized_harmless']}/{es['eval_total_harmless']}{bc} \\\\\n"
+                )
+            t5.append("\\midrule\n")
+        if t5[-1] == "\\midrule\n":
+            t5.pop()
+        (gen_dir / "table_study_e.tex").write_text("".join(t5), encoding="utf-8")
 
 
 def main() -> None:

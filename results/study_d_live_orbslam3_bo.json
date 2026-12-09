@@ -1,0 +1,822 @@
+{
+  "backend": "ORB-SLAM3 C++ (pyorbslam3 0.1.4, RGB-D mode)",
+  "dataset": "TUM RGB-D (CC BY 4.0, streamed to /tmp, zero raw images/GT redistributed)",
+  "hyperparameter_dimension": 7,
+  "budget_units": 4.5,
+  "fidelity_frames": {
+    "0": 96,
+    "1": 156,
+    "2": 240
+  },
+  "fidelity_costs": {
+    "0": 0.4,
+    "1": 0.65,
+    "2": 1.0
+  },
+  "sequences": [
+    {
+      "sequence": "freiburg1_xyz",
+      "tuning_window": [
+        0,
+        240
+      ],
+      "heldout_window": [
+        300,
+        600
+      ],
+      "eta_m": 0.01,
+      "methods": {
+        "default_orbslam3": {
+          "theta": [
+            0.4936708860759494,
+            0.24242424242424196,
+            0.6666666666666666,
+            0.41935483870967744,
+            0.23529411764705882,
+            0.6153846153846154,
+            0.8095238095238095
+          ],
+          "decoded_config": {
+            "nFeatures": 1000,
+            "scaleFactor": 1.2,
+            "nLevels": 8,
+            "iniThFAST": 20,
+            "minThFAST": 7,
+            "ThDepth": 40.0,
+            "thFarPoints": 20.0
+          },
+          "heldout_ate_m": 0.01080423362841387,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0,
+          "harmful": false,
+          "budget_spent": 0.0,
+          "raw_tracked_ate_m": 0.01080423362841387
+        },
+        "fontan_civera_gtf_bo": {
+          "theta": [
+            0.20744647111010772,
+            0.034004101027283684,
+            0.44787734345815555,
+            0.527634003343699,
+            0.23561860869394624,
+            0.6495065453399183,
+            0.7568654236701811
+          ],
+          "decoded_config": {
+            "nFeatures": 548,
+            "scaleFactor": 1.131,
+            "nLevels": 7,
+            "iniThFAST": 23,
+            "minThFAST": 7,
+            "ThDepth": 41.77,
+            "thFarPoints": 18.89
+          },
+          "heldout_ate_m": 0.012463747688232458,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0016595140598185884,
+          "harmful": false,
+          "budget_spent": 4.0,
+          "raw_tracked_ate_m": 0.012463747688232458
+        },
+        "mala_acq_bo": {
+          "theta": [
+            0.8789122964776047,
+            0.22926980584074902,
+            0.586261838800103,
+            0.9574393623360644,
+            0.16146788113432697,
+            0.50717761785567,
+            0.2572908814050307
+          ],
+          "decoded_config": {
+            "nFeatures": 1609,
+            "scaleFactor": 1.196,
+            "nLevels": 8,
+            "iniThFAST": 37,
+            "minThFAST": 6,
+            "ThDepth": 34.37,
+            "thFarPoints": 8.4
+          },
+          "heldout_ate_m": 0.010785475234841486,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -1.875839357238368e-05,
+          "harmful": false,
+          "budget_spent": 4.0,
+          "raw_tracked_ate_m": 0.010785475234841486
+        },
+        "bifrost_bo": {
+          "theta": [
+            0.7696440968210531,
+            0.6795230496179074,
+            0.30537600781949886,
+            0.475302384127447,
+            0.7277965354871672,
+            0.3598965595922243,
+            0.2759526951028947
+          ],
+          "decoded_config": {
+            "nFeatures": 1436,
+            "scaleFactor": 1.344,
+            "nLevels": 6,
+            "iniThFAST": 22,
+            "minThFAST": 15,
+            "ThDepth": 26.71,
+            "thFarPoints": 8.8
+          },
+          "gate_authorized_challenger": true,
+          "triangle_certified": true,
+          "kinematic_collapse": false,
+          "search_cross_rmse_m": 0.0035553390154394247,
+          "heldout_ate_m": 0.01060260705349292,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.00020162657492094928,
+          "harmful": false,
+          "budget_spent": 4.4,
+          "raw_tracked_ate_m": 0.01060260705349292
+        }
+      }
+    },
+    {
+      "sequence": "freiburg1_rpy",
+      "tuning_window": [
+        0,
+        240
+      ],
+      "heldout_window": [
+        300,
+        600
+      ],
+      "eta_m": 0.01,
+      "methods": {
+        "default_orbslam3": {
+          "theta": [
+            0.4936708860759494,
+            0.24242424242424196,
+            0.6666666666666666,
+            0.41935483870967744,
+            0.23529411764705882,
+            0.6153846153846154,
+            0.8095238095238095
+          ],
+          "decoded_config": {
+            "nFeatures": 1000,
+            "scaleFactor": 1.2,
+            "nLevels": 8,
+            "iniThFAST": 20,
+            "minThFAST": 7,
+            "ThDepth": 40.0,
+            "thFarPoints": 20.0
+          },
+          "heldout_ate_m": 0.016784041914505964,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0,
+          "harmful": false,
+          "budget_spent": 0.0,
+          "raw_tracked_ate_m": 0.016784041914505964
+        },
+        "fontan_civera_gtf_bo": {
+          "theta": [
+            0.3708619886157227,
+            0.5498705911811063,
+            0.2699670934249716,
+            0.3141966038732179,
+            0.1168145008141539,
+            0.40159604379893343,
+            0.13606838734103466
+          ],
+          "decoded_config": {
+            "nFeatures": 806,
+            "scaleFactor": 1.301,
+            "nLevels": 6,
+            "iniThFAST": 17,
+            "minThFAST": 5,
+            "ThDepth": 28.88,
+            "thFarPoints": 5.86
+          },
+          "heldout_ate_m": 1.0,
+          "heldout_tracking_failed": true,
+          "heldout_coverage": 0.09666666666666666,
+          "delta_ate_m": 0.983215958085494,
+          "harmful": true,
+          "budget_spent": 4.0,
+          "raw_tracked_ate_m": 0.0071999093330608
+        },
+        "mala_acq_bo": {
+          "theta": [
+            0.558176382444799,
+            0.8766312077641487,
+            0.6279030665755272,
+            0.44324232917279005,
+            0.9082443555817008,
+            0.0631695855408907,
+            0.4066932890564203
+          ],
+          "decoded_config": {
+            "nFeatures": 1102,
+            "scaleFactor": 1.409,
+            "nLevels": 8,
+            "iniThFAST": 21,
+            "minThFAST": 18,
+            "ThDepth": 11.28,
+            "thFarPoints": 11.54
+          },
+          "heldout_ate_m": 1.0,
+          "heldout_tracking_failed": true,
+          "heldout_coverage": 0.06333333333333334,
+          "delta_ate_m": 0.983215958085494,
+          "harmful": true,
+          "budget_spent": 4.0,
+          "raw_tracked_ate_m": 0.005442069466826183
+        },
+        "bifrost_bo": {
+          "theta": [
+            0.41574859695484856,
+            0.0,
+            0.8435852075185439,
+            0.49459413540467323,
+            0.230120825949668,
+            0.8244284691453029,
+            0.7842249912257857
+          ],
+          "decoded_config": {
+            "nFeatures": 877,
+            "scaleFactor": 1.12,
+            "nLevels": 9,
+            "iniThFAST": 22,
+            "minThFAST": 7,
+            "ThDepth": 50.87,
+            "thFarPoints": 19.47
+          },
+          "gate_authorized_challenger": true,
+          "triangle_certified": false,
+          "kinematic_collapse": false,
+          "search_cross_rmse_m": 0.08242253698115484,
+          "heldout_ate_m": 0.01623582160688931,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.0005482203076166529,
+          "harmful": false,
+          "budget_spent": 4.45,
+          "raw_tracked_ate_m": 0.01623582160688931
+        }
+      }
+    },
+    {
+      "sequence": "freiburg1_desk",
+      "tuning_window": [
+        0,
+        240
+      ],
+      "heldout_window": [
+        273,
+        573
+      ],
+      "eta_m": 0.01,
+      "methods": {
+        "default_orbslam3": {
+          "theta": [
+            0.4936708860759494,
+            0.24242424242424196,
+            0.6666666666666666,
+            0.41935483870967744,
+            0.23529411764705882,
+            0.6153846153846154,
+            0.8095238095238095
+          ],
+          "decoded_config": {
+            "nFeatures": 1000,
+            "scaleFactor": 1.2,
+            "nLevels": 8,
+            "iniThFAST": 20,
+            "minThFAST": 7,
+            "ThDepth": 40.0,
+            "thFarPoints": 20.0
+          },
+          "raw_tracked_ate_m": 0.017847363891559102,
+          "heldout_ate_m": 0.017847363891559102,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0,
+          "harmful": false,
+          "budget_spent": 0.0
+        },
+        "fontan_civera_gtf_bo": {
+          "theta": [
+            0.464501761304989,
+            0.06102647821172191,
+            0.16405965600569994,
+            0.79782939136542,
+            0.0903572067591637,
+            0.9920754926514315,
+            0.9939830510482681
+          ],
+          "decoded_config": {
+            "nFeatures": 954,
+            "scaleFactor": 1.14,
+            "nLevels": 5,
+            "iniThFAST": 32,
+            "minThFAST": 5,
+            "ThDepth": 59.59,
+            "thFarPoints": 23.87
+          },
+          "raw_tracked_ate_m": 0.016590194978635144,
+          "heldout_ate_m": 0.016590194978635144,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.0012571689129239581,
+          "harmful": false,
+          "budget_spent": 4.0
+        },
+        "mala_acq_bo": {
+          "theta": [
+            0.9607669514607947,
+            0.5307060462026227,
+            0.19889422778841667,
+            0.5086645386450487,
+            0.8629594998799888,
+            0.16331151463960514,
+            0.6855252991311769
+          ],
+          "decoded_config": {
+            "nFeatures": 1738,
+            "scaleFactor": 1.295,
+            "nLevels": 5,
+            "iniThFAST": 23,
+            "minThFAST": 18,
+            "ThDepth": 16.49,
+            "thFarPoints": 17.4
+          },
+          "raw_tracked_ate_m": 0.018619265773717166,
+          "heldout_ate_m": 0.018619265773717166,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0007719018821580638,
+          "harmful": false,
+          "budget_spent": 4.0
+        },
+        "bifrost_bo": {
+          "theta": [
+            0.4936708860759494,
+            0.24242424242424196,
+            0.6666666666666666,
+            0.41935483870967744,
+            0.23529411764705882,
+            0.6153846153846154,
+            0.8095238095238095
+          ],
+          "decoded_config": {
+            "nFeatures": 1000,
+            "scaleFactor": 1.2,
+            "nLevels": 8,
+            "iniThFAST": 20,
+            "minThFAST": 7,
+            "ThDepth": 40.0,
+            "thFarPoints": 20.0
+          },
+          "gate_authorized_challenger": false,
+          "triangle_certified": false,
+          "kinematic_collapse": false,
+          "search_cross_rmse_m": 0.011535967077582207,
+          "raw_tracked_ate_m": 0.017847363891559102,
+          "heldout_ate_m": 0.017847363891559102,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0,
+          "harmful": false,
+          "budget_spent": 4.45
+        }
+      }
+    },
+    {
+      "sequence": "freiburg3_structure_texture_near",
+      "tuning_window": [
+        0,
+        240
+      ],
+      "heldout_window": [
+        300,
+        600
+      ],
+      "eta_m": 0.01,
+      "methods": {
+        "default_orbslam3": {
+          "theta": [
+            0.4936708860759494,
+            0.24242424242424196,
+            0.6666666666666666,
+            0.41935483870967744,
+            0.23529411764705882,
+            0.6153846153846154,
+            0.8095238095238095
+          ],
+          "decoded_config": {
+            "nFeatures": 1000,
+            "scaleFactor": 1.2,
+            "nLevels": 8,
+            "iniThFAST": 20,
+            "minThFAST": 7,
+            "ThDepth": 40.0,
+            "thFarPoints": 20.0
+          },
+          "raw_tracked_ate_m": 0.015563862689928317,
+          "heldout_ate_m": 0.015563862689928317,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0,
+          "harmful": false,
+          "budget_spent": 0.0
+        },
+        "fontan_civera_gtf_bo": {
+          "theta": [
+            0.3404398144020099,
+            0.08412656441060962,
+            0.013242164705466242,
+            0.4050295173762565,
+            0.13472001949052825,
+            0.5982383851930394,
+            0.3033794052355201
+          ],
+          "decoded_config": {
+            "nFeatures": 758,
+            "scaleFactor": 1.148,
+            "nLevels": 4,
+            "iniThFAST": 20,
+            "minThFAST": 5,
+            "ThDepth": 39.11,
+            "thFarPoints": 9.37
+          },
+          "raw_tracked_ate_m": 0.010222728963197588,
+          "heldout_ate_m": 0.010222728963197588,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.005341133726730729,
+          "harmful": false,
+          "budget_spent": 4.0
+        },
+        "mala_acq_bo": {
+          "theta": [
+            0.7083992311567587,
+            0.028473993451054558,
+            0.211431134811307,
+            0.3581511784797054,
+            0.25958962203971947,
+            0.1562045185358247,
+            0.365513854663601
+          ],
+          "decoded_config": {
+            "nFeatures": 1339,
+            "scaleFactor": 1.129,
+            "nLevels": 5,
+            "iniThFAST": 18,
+            "minThFAST": 7,
+            "ThDepth": 16.12,
+            "thFarPoints": 10.68
+          },
+          "raw_tracked_ate_m": 0.008738832063058402,
+          "heldout_ate_m": 0.008738832063058402,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.006825030626869915,
+          "harmful": false,
+          "budget_spent": 4.0
+        },
+        "bifrost_bo": {
+          "theta": [
+            0.6111106916562339,
+            0.5088660189934933,
+            0.21235766487348684,
+            0.7505995852005013,
+            0.3107460375790884,
+            0.6080568955086753,
+            0.4515624365870844
+          ],
+          "decoded_config": {
+            "nFeatures": 1186,
+            "scaleFactor": 1.288,
+            "nLevels": 5,
+            "iniThFAST": 30,
+            "minThFAST": 8,
+            "ThDepth": 39.62,
+            "thFarPoints": 12.48
+          },
+          "gate_authorized_challenger": true,
+          "triangle_certified": true,
+          "kinematic_collapse": false,
+          "search_cross_rmse_m": 0.005451478511242711,
+          "raw_tracked_ate_m": 0.009293637470390819,
+          "heldout_ate_m": 0.009293637470390819,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.006270225219537498,
+          "harmful": false,
+          "budget_spent": 4.45
+        }
+      }
+    },
+    {
+      "sequence": "freiburg3_structure_texture_far",
+      "tuning_window": [
+        0,
+        240
+      ],
+      "heldout_window": [
+        300,
+        600
+      ],
+      "eta_m": 0.01,
+      "methods": {
+        "default_orbslam3": {
+          "theta": [
+            0.4936708860759494,
+            0.24242424242424196,
+            0.6666666666666666,
+            0.41935483870967744,
+            0.23529411764705882,
+            0.6153846153846154,
+            0.8095238095238095
+          ],
+          "decoded_config": {
+            "nFeatures": 1000,
+            "scaleFactor": 1.2,
+            "nLevels": 8,
+            "iniThFAST": 20,
+            "minThFAST": 7,
+            "ThDepth": 40.0,
+            "thFarPoints": 20.0
+          },
+          "raw_tracked_ate_m": 0.014606612747010464,
+          "heldout_ate_m": 0.014606612747010464,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0,
+          "harmful": false,
+          "budget_spent": 0.0
+        },
+        "fontan_civera_gtf_bo": {
+          "theta": [
+            0.8475985290434322,
+            0.4986095580576866,
+            0.019249909025983336,
+            0.022750027975457776,
+            0.08390731958441855,
+            0.9970679428081236,
+            0.9260551833156292
+          ],
+          "decoded_config": {
+            "nFeatures": 1559,
+            "scaleFactor": 1.285,
+            "nLevels": 4,
+            "iniThFAST": 8,
+            "minThFAST": 4,
+            "ThDepth": 59.85,
+            "thFarPoints": 22.45
+          },
+          "raw_tracked_ate_m": 0.011421468351528784,
+          "heldout_ate_m": 0.011421468351528784,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.0031851443954816795,
+          "harmful": false,
+          "budget_spent": 4.0
+        },
+        "mala_acq_bo": {
+          "theta": [
+            0.9394296018526258,
+            0.2518867351389822,
+            0.24660151322149235,
+            0.19886651426407195,
+            0.2087745741317676,
+            0.7458077903339213,
+            0.12160888124430708
+          ],
+          "decoded_config": {
+            "nFeatures": 1704,
+            "scaleFactor": 1.203,
+            "nLevels": 5,
+            "iniThFAST": 13,
+            "minThFAST": 7,
+            "ThDepth": 46.78,
+            "thFarPoints": 5.55
+          },
+          "raw_tracked_ate_m": 0.012049162866320025,
+          "heldout_ate_m": 0.012049162866320025,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.002557449880690439,
+          "harmful": false,
+          "budget_spent": 4.0
+        },
+        "bifrost_bo": {
+          "theta": [
+            0.5253709311302331,
+            0.0,
+            0.5189091311799963,
+            0.13409493376799342,
+            0.23842865478990963,
+            0.9558800291350465,
+            0.5825206441967232
+          ],
+          "decoded_config": {
+            "nFeatures": 1050,
+            "scaleFactor": 1.12,
+            "nLevels": 7,
+            "iniThFAST": 11,
+            "minThFAST": 7,
+            "ThDepth": 57.71,
+            "thFarPoints": 15.23
+          },
+          "gate_authorized_challenger": true,
+          "triangle_certified": true,
+          "kinematic_collapse": false,
+          "search_cross_rmse_m": 0.008345073105085426,
+          "raw_tracked_ate_m": 0.012552162565072283,
+          "heldout_ate_m": 0.012552162565072283,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.002054450181938181,
+          "harmful": false,
+          "budget_spent": 4.45
+        }
+      }
+    },
+    {
+      "sequence": "freiburg3_nostructure_texture_near_withloop",
+      "tuning_window": [
+        0,
+        240
+      ],
+      "heldout_window": [
+        300,
+        600
+      ],
+      "eta_m": 0.01,
+      "methods": {
+        "default_orbslam3": {
+          "theta": [
+            0.4936708860759494,
+            0.24242424242424196,
+            0.6666666666666666,
+            0.41935483870967744,
+            0.23529411764705882,
+            0.6153846153846154,
+            0.8095238095238095
+          ],
+          "decoded_config": {
+            "nFeatures": 1000,
+            "scaleFactor": 1.2,
+            "nLevels": 8,
+            "iniThFAST": 20,
+            "minThFAST": 7,
+            "ThDepth": 40.0,
+            "thFarPoints": 20.0
+          },
+          "raw_tracked_ate_m": 0.010999490740071664,
+          "heldout_ate_m": 0.010999490740071664,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0,
+          "harmful": false,
+          "budget_spent": 0.0
+        },
+        "fontan_civera_gtf_bo": {
+          "theta": [
+            0.9763767317028014,
+            0.5739010974393737,
+            0.3315931727820317,
+            0.032461193159361246,
+            0.24160774788078898,
+            0.9635040201121707,
+            0.594643864863498
+          ],
+          "decoded_config": {
+            "nFeatures": 1763,
+            "scaleFactor": 1.309,
+            "nLevels": 6,
+            "iniThFAST": 8,
+            "minThFAST": 7,
+            "ThDepth": 58.1,
+            "thFarPoints": 15.49
+          },
+          "raw_tracked_ate_m": 0.010745165060818877,
+          "heldout_ate_m": 0.010745165060818877,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": -0.0002543256792527874,
+          "harmful": false,
+          "budget_spent": 4.0
+        },
+        "mala_acq_bo": {
+          "theta": [
+            0.4790605315938592,
+            0.43318467028439045,
+            0.6571297571063042,
+            0.3942277869209647,
+            0.005640003830194473,
+            0.8024166813120246,
+            0.4824468633159995
+          ],
+          "decoded_config": {
+            "nFeatures": 977,
+            "scaleFactor": 1.263,
+            "nLevels": 8,
+            "iniThFAST": 19,
+            "minThFAST": 3,
+            "ThDepth": 49.73,
+            "thFarPoints": 13.13
+          },
+          "raw_tracked_ate_m": 0.013425302496238285,
+          "heldout_ate_m": 0.013425302496238285,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.0024258117561666206,
+          "harmful": false,
+          "budget_spent": 4.0
+        },
+        "bifrost_bo": {
+          "theta": [
+            0.5325620966032147,
+            0.36631677113473415,
+            0.9629097264260054,
+            0.4781212452799082,
+            0.9113369239494205,
+            0.30870390590280294,
+            0.45333276968449354
+          ],
+          "decoded_config": {
+            "nFeatures": 1061,
+            "scaleFactor": 1.241,
+            "nLevels": 10,
+            "iniThFAST": 22,
+            "minThFAST": 18,
+            "ThDepth": 24.05,
+            "thFarPoints": 12.52
+          },
+          "gate_authorized_challenger": true,
+          "triangle_certified": true,
+          "kinematic_collapse": false,
+          "search_cross_rmse_m": 0.005731264418415732,
+          "raw_tracked_ate_m": 0.012621659689029684,
+          "heldout_ate_m": 0.012621659689029684,
+          "heldout_tracking_failed": false,
+          "heldout_coverage": 1.0,
+          "delta_ate_m": 0.00162216894895802,
+          "harmful": false,
+          "budget_spent": 4.45
+        }
+      }
+    }
+  ],
+  "summaries": {
+    "default_orbslam3": {
+      "sequences": 6,
+      "mean_heldout_ate_cm": 1.4434267601914896,
+      "median_heldout_ate_cm": 1.508523771846939,
+      "heldout_ate_cm_ci95": [
+        1.210826008004327,
+        1.6368851304081877
+      ],
+      "mean_delta_ate_vs_default_cm": 0.0,
+      "harmful_deployments": 0,
+      "harm_rate": 0.0,
+      "mean_heldout_coverage": 1.0
+    },
+    "fontan_civera_gtf_bo": {
+      "sequences": 6,
+      "mean_heldout_ate_cm": 17.69072175070688,
+      "median_heldout_ate_cm": 1.194260801988062,
+      "heldout_ate_cm_ci95": [
+        1.165790856303281,
+        67.14660995821087
+      ],
+      "mean_delta_ate_vs_default_cm": 16.24729499051539,
+      "harmful_deployments": 1,
+      "harm_rate": 0.16666666666666666,
+      "mean_heldout_coverage": 0.8494444444444444
+    },
+    "mala_acq_bo": {
+      "sequences": 6,
+      "mean_heldout_ate_cm": 17.726967307236254,
+      "median_heldout_ate_cm": 1.2737232681279154,
+      "heldout_ate_cm_ci95": [
+        1.1749999796023587,
+        67.17780714400062
+      ],
+      "mean_delta_ate_vs_default_cm": 16.28354054704477,
+      "harmful_deployments": 1,
+      "harm_rate": 0.16666666666666666,
+      "mean_heldout_coverage": 0.8438888888888889
+    },
+    "bifrost_bo": {
+      "sequences": 6,
+      "mean_heldout_ate_cm": 1.3192208712739018,
+      "median_heldout_ate_cm": 1.2586911127050984,
+      "heldout_ate_cm_ci95": [
+        1.0937420137769216,
+        1.5825289255944763
+      ],
+      "mean_delta_ate_vs_default_cm": -0.1242058889175877,
+      "harmful_deployments": 0,
+      "harm_rate": 0.0,
+      "mean_heldout_coverage": 1.0
+    }
+  }
+}

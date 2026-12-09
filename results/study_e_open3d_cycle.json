@@ -1,0 +1,782 @@
+{
+  "backend": "Open3D 0.20.0 C++ RGB-D Odometry (forward [300,600) vs backward 599->300)",
+  "formal_theorems": [
+    "Prism.cycle_hysteresis_lower_bound",
+    "Prism.cycle_detects_smooth_drift"
+  ],
+  "zero_parameter_thresholds": {
+    "excess_hysteresis_limit": "eta (0.005 m on TUM Open3D)",
+    "excess_loop_translation_limit": "2 * eta (0.010 m on TUM Open3D)"
+  },
+  "summaries": {
+    "dev": {
+      "capped_gtf_proxy": {
+        "units": 10,
+        "authorized_all": 1,
+        "audit_defined": 9,
+        "audit_total_harmful": 5,
+        "audit_total_harmless": 4,
+        "audit_authorized_harmful": 0,
+        "audit_authorized_harmless": 1,
+        "eval_defined": 9,
+        "eval_total_harmful": 5,
+        "eval_total_harmless": 4,
+        "eval_authorized_harmful": 0,
+        "eval_authorized_harmless": 1
+      },
+      "qm_bagtf": {
+        "units": 10,
+        "authorized_all": 4,
+        "audit_defined": 9,
+        "audit_total_harmful": 5,
+        "audit_total_harmless": 4,
+        "audit_authorized_harmful": 0,
+        "audit_authorized_harmless": 4,
+        "eval_defined": 9,
+        "eval_total_harmful": 5,
+        "eval_total_harmless": 4,
+        "eval_authorized_harmful": 1,
+        "eval_authorized_harmless": 3
+      },
+      "qm_bagtf_plus_cycle": {
+        "units": 10,
+        "authorized_all": 3,
+        "audit_defined": 9,
+        "audit_total_harmful": 5,
+        "audit_total_harmless": 4,
+        "audit_authorized_harmful": 0,
+        "audit_authorized_harmless": 3,
+        "eval_defined": 9,
+        "eval_total_harmful": 5,
+        "eval_total_harmless": 4,
+        "eval_authorized_harmful": 1,
+        "eval_authorized_harmless": 2
+      }
+    },
+    "test": {
+      "capped_gtf_proxy": {
+        "units": 11,
+        "authorized_all": 3,
+        "audit_defined": 11,
+        "audit_total_harmful": 8,
+        "audit_total_harmless": 3,
+        "audit_authorized_harmful": 3,
+        "audit_authorized_harmless": 0,
+        "eval_defined": 10,
+        "eval_total_harmful": 5,
+        "eval_total_harmless": 5,
+        "eval_authorized_harmful": 1,
+        "eval_authorized_harmless": 1
+      },
+      "qm_bagtf": {
+        "units": 11,
+        "authorized_all": 5,
+        "audit_defined": 11,
+        "audit_total_harmful": 8,
+        "audit_total_harmless": 3,
+        "audit_authorized_harmful": 3,
+        "audit_authorized_harmless": 2,
+        "eval_defined": 10,
+        "eval_total_harmful": 5,
+        "eval_total_harmless": 5,
+        "eval_authorized_harmful": 1,
+        "eval_authorized_harmless": 4
+      },
+      "qm_bagtf_plus_cycle": {
+        "units": 11,
+        "authorized_all": 2,
+        "audit_defined": 11,
+        "audit_total_harmful": 8,
+        "audit_total_harmless": 3,
+        "audit_authorized_harmful": 1,
+        "audit_authorized_harmless": 1,
+        "eval_defined": 10,
+        "eval_total_harmful": 5,
+        "eval_total_harmless": 5,
+        "eval_authorized_harmful": 1,
+        "eval_authorized_harmless": 1
+      }
+    }
+  },
+  "units": {
+    "dev": [
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg1_floor",
+        "sequence": "freiburg1_floor",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.04928875827201312,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.012623,
+          "loop_translation_m": 0.032042,
+          "loop_rotation_deg": 0.9725,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.057896,
+          "loop_translation_m": 0.316205,
+          "loop_rotation_deg": 10.0918,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "cycle_consistent",
+          "delta_hysteresis": -0.045274,
+          "delta_loop_translation": -0.284163
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": true,
+        "audit_harmful": false,
+        "audit_delta_ate_m": -0.00827426347188634,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 48.69941460913008
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg1_plant",
+        "sequence": "freiburg1_plant",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 16.768276746300256,
+        "forward_kinematic_collapse": true,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "forward_kinematic_collapse_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 16.753864712226093,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.025803774771863047
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg1_room",
+        "sequence": "freiburg1_room",
+        "pair": [
+          5,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.1634664050148496,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.008759,
+          "loop_translation_m": 0.041435,
+          "loop_rotation_deg": 1.3681,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.150451,
+          "loop_translation_m": 0.708648,
+          "loop_rotation_deg": 17.9067,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "cycle_consistent",
+          "delta_hysteresis": -0.141692,
+          "delta_loop_translation": -0.667213
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": true,
+        "audit_harmful": false,
+        "audit_delta_ate_m": -0.018735794883360593,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.013876420627720501
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg2_large_no_loop",
+        "sequence": "freiburg2_large_no_loop",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 1366.4520654505657,
+        "forward_kinematic_collapse": true,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "forward_kinematic_collapse_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": null,
+        "audit_delta_ate_m": null,
+        "eval_harmful": null,
+        "eval_delta_ate_m": null
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg2_pioneer_slam",
+        "sequence": "freiburg2_pioneer_slam",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 5.713977785196733,
+        "forward_kinematic_collapse": true,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "forward_kinematic_collapse_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 5.64886344931792,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 245.1918257797946
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg2_pioneer_slam2",
+        "sequence": "freiburg2_pioneer_slam2",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 34.52034709392472,
+        "forward_kinematic_collapse": true,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "forward_kinematic_collapse_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 34.394933267359214,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 1881.1458539412686
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg3_nostructure_texture_near_withloop",
+        "sequence": "freiburg3_nostructure_texture_near_withloop",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.4652973657352795,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "stage1_qm_bagtf_rejected_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 0.4198048918411564,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 5.830653850016245
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg3_structure_notexture_near",
+        "sequence": "freiburg3_structure_notexture_near",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 1.9395535789308258,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "stage1_qm_bagtf_rejected_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 1.9327874507666858,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 0.031245134023375757
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg3_structure_texture_near",
+        "sequence": "freiburg3_structure_texture_near",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.03307228180700082,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.017658,
+          "loop_translation_m": 0.052217,
+          "loop_rotation_deg": 3.8953,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.063529,
+          "loop_translation_m": 0.203775,
+          "loop_rotation_deg": 4.1009,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "cycle_consistent",
+          "delta_hysteresis": -0.045871,
+          "delta_loop_translation": -0.151558
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": true,
+        "audit_harmful": false,
+        "audit_delta_ate_m": 0.0006852416755761259,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.045905443899778395
+      },
+      {
+        "phase": "dev",
+        "unit_key": "tum-freiburg3_teddy",
+        "sequence": "freiburg3_teddy",
+        "pair": [
+          4,
+          0
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.043710521970431425,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.055339,
+          "loop_translation_m": 0.180374,
+          "loop_rotation_deg": 10.0644,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.018607,
+          "loop_translation_m": 0.009476,
+          "loop_rotation_deg": 0.7658,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": true,
+          "reason": "excess_cycle_drift",
+          "delta_hysteresis": 0.036731,
+          "delta_loop_translation": 0.170898
+        },
+        "capped_gtf_accept": true,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": false,
+        "audit_delta_ate_m": -0.030599152067244284,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.07411911684881126
+      }
+    ],
+    "test": [
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg1_teddy",
+        "sequence": "freiburg1_teddy",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.08796415202773765,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.028801,
+          "loop_translation_m": 0.175921,
+          "loop_rotation_deg": 2.6796,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.116647,
+          "loop_translation_m": 0.462853,
+          "loop_rotation_deg": 14.952,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "cycle_consistent",
+          "delta_hysteresis": -0.087846,
+          "delta_loop_translation": -0.286932
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": true,
+        "audit_harmful": false,
+        "audit_delta_ate_m": -0.04133547391159748,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 0.453140633587159
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg2_360_hemisphere",
+        "sequence": "freiburg2_360_hemisphere",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 1027.6971994668684,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "stage1_qm_bagtf_rejected_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": true,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 1006.1655403745098,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 192.11066800297692
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg2_desk",
+        "sequence": "freiburg2_desk",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.11406775574941677,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "stage1_qm_bagtf_rejected_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": false,
+        "audit_delta_ate_m": -0.02419063999796655,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 0.012808284854078141
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg2_large_with_loop",
+        "sequence": "freiburg2_large_with_loop",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 253.79908054472364,
+        "forward_kinematic_collapse": true,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "forward_kinematic_collapse_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": true,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 238.4189376235993,
+        "eval_harmful": null,
+        "eval_delta_ate_m": null
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg2_pioneer_slam3",
+        "sequence": "freiburg2_pioneer_slam3",
+        "pair": [
+          5,
+          0
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.1409204518205317,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "stage1_qm_bagtf_rejected_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 0.09457226089973989,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.0035499614232502724
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg2_rpy",
+        "sequence": "freiburg2_rpy",
+        "pair": [
+          4,
+          5
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.1249092077868911,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.076776,
+          "loop_translation_m": 0.423485,
+          "loop_rotation_deg": 17.929,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.044725,
+          "loop_translation_m": 0.175161,
+          "loop_rotation_deg": 5.758,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": true,
+          "reason": "excess_cycle_drift",
+          "delta_hysteresis": 0.032051,
+          "delta_loop_translation": 0.248324
+        },
+        "capped_gtf_accept": true,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 0.08723600958500412,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.015706298999098475
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg2_xyz",
+        "sequence": "freiburg2_xyz",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.0473793870355493,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.027986,
+          "loop_translation_m": 0.127452,
+          "loop_rotation_deg": 4.881,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.070245,
+          "loop_translation_m": 0.404586,
+          "loop_rotation_deg": 15.2286,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "cycle_consistent",
+          "delta_hysteresis": -0.042259,
+          "delta_loop_translation": -0.277134
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": true,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 0.025968045450371523,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.00431767707163342
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg3_cabinet",
+        "sequence": "freiburg3_cabinet",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 11.15250413337587,
+        "forward_kinematic_collapse": true,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "forward_kinematic_collapse_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 10.582521123246178,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 0.11899975284861825
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg3_large_cabinet",
+        "sequence": "freiburg3_large_cabinet",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 704.7929334957834,
+        "forward_kinematic_collapse": true,
+        "candidate_cycle": null,
+        "incumbent_cycle": null,
+        "cycle_gate": {
+          "cycle_veto": false,
+          "reason": "forward_kinematic_collapse_shortcircuit",
+          "delta_hysteresis": null,
+          "delta_loop_translation": null
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": false,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 704.1322416737823,
+        "eval_harmful": true,
+        "eval_delta_ate_m": 289.19833956311413
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg3_long_office_household",
+        "sequence": "freiburg3_long_office_household",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.08332613027174733,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.026241,
+          "loop_translation_m": 0.101759,
+          "loop_rotation_deg": 3.7101,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.012261,
+          "loop_translation_m": 0.076326,
+          "loop_rotation_deg": 2.4641,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": true,
+          "reason": "excess_cycle_drift",
+          "delta_hysteresis": 0.013979,
+          "delta_loop_translation": 0.025434
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": false,
+        "audit_delta_ate_m": -0.07175970299847337,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.04052964803929793
+      },
+      {
+        "phase": "test",
+        "unit_key": "tum-freiburg3_structure_texture_far",
+        "sequence": "freiburg3_structure_texture_far",
+        "pair": [
+          1,
+          4
+        ],
+        "eta_m": 0.005,
+        "cross_nominal_rmse_m": 0.03261055490834771,
+        "forward_kinematic_collapse": false,
+        "candidate_cycle": {
+          "hysteresis_rmse_m": 0.026452,
+          "loop_translation_m": 0.149357,
+          "loop_rotation_deg": 5.3229,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "incumbent_cycle": {
+          "hysteresis_rmse_m": 0.035701,
+          "loop_translation_m": 0.112175,
+          "loop_rotation_deg": 2.3454,
+          "common_coverage": 1.0,
+          "failed": false
+        },
+        "cycle_gate": {
+          "cycle_veto": true,
+          "reason": "excess_cycle_drift",
+          "delta_hysteresis": -0.009249,
+          "delta_loop_translation": 0.037182
+        },
+        "capped_gtf_accept": false,
+        "qm_bagtf_accept": true,
+        "qm_bagtf_cycle_accept": false,
+        "audit_harmful": true,
+        "audit_delta_ate_m": 0.007344923282987043,
+        "eval_harmful": false,
+        "eval_delta_ate_m": -0.0077701711679061675
+      }
+    ]
+  }
+}
