@@ -129,8 +129,9 @@ Theorem~\ref{thm:triangle} yields an immediate pre-audit certificate using only 
 
 When $d_S(T_{\mathrm{cand},0}, T_{\mathrm{inc},0}) > \eta$, we resolve the sign of $\Delta\mathrm{ATE}$ while preserving closed $[0, 1000]$ interval bounds via the \emph{Bifurcation-Aware GTF} (\textsc{BA-GTF}) atom loss:
 \begin{align}\label{eq:bagtf}
-  \ell_{\mathrm{BA}}(T_0, T_\xi) &= \mathrm{round}\!\Bigg(1000 \min\!\Bigg\{1,\; 0.55\,\frac{\log(1 + d_S(T_\xi, T_0)/d_0)}{\log(1 + 10^4)} \nonumber\\
-  &\quad + 0.25\,\frac{\log\!\big(1 + (B(T_\xi) - 4.5)_+ / 4.5\big)}{\log(1 + 10^3)} + 0.70\,(1 - q)\Bigg\}\Bigg),
+  \ell_{\mathrm{BA}}(T_0, T_\xi) &= \mathrm{round}\!\Big(1000\min\!\Big\{1, \notag\\
+  &\quad 0.55\,\frac{\log(1 + d_S(T_\xi, T_0)/d_0)}{\log(1 + 10^4)} + 0.70\,(1 - q) \notag\\
+  &\quad + 0.25\,\frac{\log\!\big(1 + (B(T_\xi) - 4.5)_+ / 4.5\big)}{\log(1 + 10^3)}\Big\}\Big),
 \end{align}
 where the $\mathfrak{se}(3)$ frame-to-frame step-speed burst ratio is
 \begin{equation}
@@ -180,9 +181,9 @@ Let $U_0$ be duplicate-free with $|U_0| \le 2n$. For every worker count $p \ge 1
 To scale ground-truth-free tuning to multi-dimensional VSLAM parameters (feature budget, pyramid scale/levels, initial/minimum FAST thresholds, stereo/RGB-D depth gates, far-point and local-BA culling gates) across trajectory-horizon fidelities $f \in \{0, 1, 2\}$, \textsc{BIFROST-BO} combines three modules:
 \begin{enumerate}
   \item \textbf{Causal cross-sequence retrieval (\texttt{TaskArchive}):} Retrieves prior scene optima within embedding support strictly preceding decision time.
-  \item \textbf{Heteroscedastic cliff pruning (\texttt{ReplicatedNoiseGP}):} Fits a bias-corrected log-variance GP to within-configuration replicate sample variances $s_i^2$ ($\nu_i = m_i - 1$ degrees of freedom),
+  \item \textbf{Heteroscedastic cliff pruning via \texttt{Replicated\allowbreak NoiseGP}:} Fits a bias-corrected log-variance GP to within-configuration replicate sample variances $s_i^2$ ($\nu_i = m_i - 1$ degrees of freedom),
   \begin{equation}
-    \tilde{y}_i = \log\max(s_i^2, \sigma_{\min}^2) - \Big[\psi\!\Big(\frac{\nu_i}{2}\Big) + \log 2 - \log \nu_i\Big],
+    \tilde{y}_i = \log\max(s_i^2, \sigma_{\min}^2) - \big[\psi(\nu_i / 2) + \log(2 / \nu_i)\big],
   \end{equation}
   with exact log-$\chi^2$ observation variance $\psi_1(\nu_i / 2)$, pruning the top quintile of candidate configurations exhibiting bifurcation variance spikes.
   \item \textbf{Cost-normalized value of information (\texttt{discrete\_\allowbreak knowledge\_\allowbreak gradient}) and certified deployment fallback:} Selects $(x_t, f_t)$ maximizing one-step Gauss--Hermite expected full-fidelity improvement per unit cost over a joint Mat\'ern-$5/2$ multi-fidelity GP, then audits the terminal challenger against the default incumbent via \textsc{QM-BA-GTF} and \texttt{GP-$p$-Balance} before deployment.

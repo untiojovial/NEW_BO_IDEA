@@ -98,12 +98,14 @@ def make_fig1_gtf_quotient(repo_root: Path, out_dir: Path) -> None:
     ax1.axhline(0.0, color="black", linestyle=":", linewidth=0.7)
     ax1.axvline(0.0, color="black", linestyle=":", linewidth=0.7)
     ax1.set_yscale("symlog", linthresh=0.02)
+    ax1.set_xlim(-0.47, 0.56)
+    ax1.set_ylim(-35.0, 3500.0)
     ax1.set_xlabel("Capped GTF Proxy Mean Score Difference")
     ax1.set_ylabel(r"True Audited $\Delta\mathrm{ATE}$ (m, symlog)")
     ax1.set_title("(a) Capped GTF Blind Spots (Held-Out Test)")
-    ax1.annotate("Ceiling blindness:\n238 m & 1006 m\nauthorized!", xy=(0.0, 600.0), xytext=(-0.23, 45.0),
-                 arrowprops=dict(arrowstyle="->", color="#D55E00", lw=0.9),
-                 fontsize=7.1, color="#B03A00", fontweight="bold")
+    ax1.annotate("Ceiling blindness:\n238 m & 1006 m\nauthorized!", xy=(-0.018, 520.0), xytext=(-0.43, 42.0),
+                 arrowprops=dict(arrowstyle="->", color="#B03A00", lw=0.9),
+                 fontsize=6.8, color="#B03A00", fontweight="bold")
     ax1.grid(True)
     ax1.legend(loc="lower right", framealpha=0.92, fontsize=6.6)
 
@@ -229,7 +231,7 @@ def make_fig3_bernstein_coupling(repo_root: Path, out_dir: Path) -> None:
 
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels([lbl for _, lbl in order])
-    ax1.set_xlim(0.0, 1.22)
+    ax1.set_xlim(0.0, 1.44)
     ax1.set_xlabel("Normalized True ATE [95% BCa CI]")
     ax1.set_title("(a) 10D SLAM BO (80 Tasks, $B=16$)")
     ax1.grid(True, axis="x")
@@ -294,17 +296,18 @@ def make_fig4_live_slam_and_cycle(repo_root: Path, out_dir: Path) -> None:
         ("bifrost_bo", "BIFROST-BO (Ours)", "#0072B2"),
     ]
     for idx, (mkey, mlabel, col) in enumerate(m_specs):
-        vals = [min(100.0 * s["methods"][mkey]["heldout_ate_m"], 45.0) for s in seqs]
+        vals = [100.0 * s["methods"][mkey]["heldout_ate_m"] for s in seqs]
         ax1.bar(x + (idx - 1.5) * w, vals, width=w, color=col, edgecolor="black",
                 linewidth=0.45, label=mlabel)
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(short_names, rotation=22, ha="right", fontsize=6.8)
     ax1.set_yscale("log")
+    ax1.set_ylim(0.65, 165.0)
     ax1.set_ylabel("Held-Out [300,600) True ATE (cm, log)")
     ax1.set_title("(a) Live C++ ORB-SLAM3 7D BO (TUM RGB-D)")
     ax1.grid(True, axis="y")
-    ax1.legend(loc="upper left", framealpha=0.92, fontsize=6.5)
+    ax1.legend(loc="upper right", framealpha=0.92, fontsize=6.5)
 
     # Panel (b): Study E Real Open3D C++ Forward-Backward Cycle Consistency on Open3D Test
     cats = ["Capped GTF\nProxy", "QM-BA-GTF\n(No Cycle)", "QM-BA-GTF\n+ Fwd-Bwd Cycle"]
