@@ -14,3 +14,11 @@ paper/*.fls
 paper/*.log
 paper/*.out
 paper/*.synctex.gz
+paper/ral_submission/*.aux
+paper/ral_submission/*.bbl
+paper/ral_submission/*.blg
+paper/ral_submission/*.fdb_latexmk
+paper/ral_submission/*.fls
+paper/ral_submission/*.log
+paper/ral_submission/*.out
+paper/ral_submission/*.synctex.gz

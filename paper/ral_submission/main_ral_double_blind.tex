@@ -1,0 +1,335 @@
+% IEEE Robotics and Automation Letters (RA-L) Initial Double-Anonymous Submission.
+% Official RAS PaperPlaza initial format: US Letter, 10 pt, ieeeconf.cls, double-anonymous.
+% Compile with: `latexmk -cd -pdf -interaction=nonstopmode paper/ral_submission/main_ral_double_blind.tex`
+\pdfminorversion=4
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}
+
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+
+\let\proof\relax
+\let\endproof\relax
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\makeatletter
+\let\NAT@parse\undefined
+\makeatother
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{flushend}
+\usepackage[
+  hidelinks,
+  bookmarks=false,
+  pdfauthor={},
+  pdftitle={When Ground-Truth-Free Tuning Harms: Quotient-Metric Bifurcation Diagnostics, Multi-Fidelity Bayesian Optimization, and Parallel-Certified Transfer for Visual SLAM},
+  pdfsubject={},
+  pdfkeywords={},
+  pdfcreator={},
+  pdfproducer={}
+]{hyperref}
+
+\setlength{\emergencystretch}{1.5em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\input{../generated/macros}
+\makeatletter\newcommand{\rows}[1]{\@@input #1 }\makeatother
+
+\title{\LARGE \bf
+When Ground-Truth-Free Tuning Harms: Quotient-Metric Bifurcation Diagnostics, Multi-Fidelity Bayesian Optimization, and Parallel-Certified Transfer for Visual SLAM
+}
+
+\author{Anonymous Author(s)%
+\thanks{Manuscript submitted for double-anonymous peer review to \emph{IEEE Robotics and Automation Letters (RA-L)}. Source code, SHA-256 frozen pre-test manifest, derived scalar replay summaries, and machine-checked Lean~4.19.0 proofs are provided for anonymous review and will be released publicly upon acceptance.}%
+}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+Ground-truth-free (GTF) tuning of Visual SLAM replaces unavailable reference trajectories with image-noise perturbation sensitivity. Through Lean~4 counterexamples and \bfTotalSlamUnits{} KITTI and TUM RGB-D replay panels on ORB-SLAM3 and dense RGB-D odometry, we expose two blind spots of nominal-centered GTF tuning: \emph{bias cancellation} (deterministic drift cancels in noisy-minus-nominal residuals) and \emph{ceiling blindness} (capped losses authorize arbitrary divergence under dual saturation), while sequential early stopping loses wall-clock time for $p \ge 2$ parallel workers. We introduce \textsc{BIFROST-BO}: (i)~an assumption-free $SE(3)$-quotient triangle certificate paired with a four-decade log-compressed bifurcation-aware loss (\textsc{QM-BA-GTF}), lazy forward--backward $SE(3)$ cycle consistency, and replicate log-$\chi^2$ heteroscedastic GPs; and (ii)~\texttt{GP-$p$-Balance}, an exact parallel primal--dual audit policy (\bfExactDiscrepancies{}/\bfTotalSlamUnits{} panel discrepancies) proven $2(h+1)$-authorize and $2n\rho_{\mathrm{cap}}$-refute competitive across 10 machine-checked Lean~4 theorems. On held-out ORB-SLAM3 test sequences, \texttt{GP-$p$-Balance} turns sequential early stopping's four-worker latency loss (\bfTestOrbSealedCutsLatFour{}\%) into a \bfTestOrbQmPbLatFour{}\% speedup (\bfTestOrbQmAuthHarmAud{}/\bfTestOrbHarmAud{} harmful and \bfTestOrbQmAuthSafeAud{}/\bfTestOrbSafeAud{} harmless authorized vs.\ \bfTestOrbOldAuthSafeAud{}/\bfTestOrbSafeAud{}), cycle checks cut Open3D test false passes from \bfSeTestQmAudHarm{}/\bfSeTestQmAudHarmTot{} to \bfSeTestCycAudHarm{}/\bfSeTestCycAudHarmTot{}, and across a 10D Bernstein-certified BO benchmark and live C++ \texttt{ORB-SLAM3} 7D tuning on \bfSdSeqCount{} TUM RGB-D sequences, \textsc{BIFROST-BO} achieves \bfSdBfMeanAteCm{}~cm mean ATE with \bfSdBfHarmCount{}/\bfSdSeqCount{} collapses (vs.\ \bfSdFcHarmCount{}/\bfSdSeqCount{} each for ungated GTF-BO and MALA-BO, at a slight median ATE trade-off of \bfSdBfMedAteCm{} vs.\ \bfSdFcMedAteCm{}~cm).
+\end{abstract}
+
+\section{INTRODUCTION}
+
+Autonomous robots deploying Visual Simultaneous Localization and Mapping (VSLAM) in new environments---from dynamic urban driving~\cite{geiger2012kitti,bescos2021dynaslam2} and indoor service navigation~\cite{sturm2012tum,campos2021orbslam3} to deformable medical endoscopy~\cite{rodriguezpuigvert2023lightdepth,shan2026nrgsslam}---rarely have access to millimeter-accurate geometric ground truth. Tuning feature extractors, outlier thresholds, and bundle-adjustment weights or deciding whether a configuration transferred from prior missions is safe to deploy must therefore rely on \emph{ground-truth-free} (GTF) observables.
+
+Recently, Font\'an, Civera \emph{et al.}~\cite{fontan2024lookma} proposed \emph{GTF-ATE}, arguing that under a first-order linearity assumption on the SfM/VSLAM pipeline, trajectory sensitivity to synthetic image noise correlates strongly with true Absolute Trajectory Error (ATE) and enables ground-truth-free hyperparameter tuning. In parallel, replay-based safety gates under unknown multithreaded run coupling~\cite{anon2026replay} formulated configuration authorization as an explorable-uncertainty verification problem~\cite{sui2026certify,erlebach2022learning,halldorsson2021sorting}, guaranteeing the exact decision of a full perturbation panel from fewer replays.
+
+Yet when perturbation-based GTF tuning and sequential replay certification meet real nonlinear SLAM pipelines~\cite{campos2021orbslam3}, three fundamental bottlenecks emerge:
+\begin{enumerate}
+  \item \textbf{Failure of GTF linearity under stiff bias and cap saturation:} Real VSLAM pipelines combine discrete RANSAC consensus, keyframe culling, loop-closure switches, and non-convex manifold optimization~\cite{zhao2026globalsolvers,mai2026npc}. Comparing perturbed runs $T_\xi(\theta)$ exclusively against a configuration's \emph{own} nominal run $T_0(\theta)$ cancels deterministic drift bias identically, while bounded loss caps render moderate drift and hundred-meter divergences indistinguishable.
+  \item \textbf{Ultraconservatism when configurations agree:} Perturbation-to-nominal variance fluctuates across multithreaded schedules even when candidate and incumbent trajectories coincide to within millimeters, causing GTF panels to reject most harmless deployments.
+  \item \textbf{Parallel wall-clock latency collapse:} Sequential cut-guided audits~\cite{anon2026replay} save total CPU seconds on a single core, but because optional replays are queried strictly one-by-one after mandatory replays finish in parallel, elapsed wall-clock latency degrades sharply as soon as $p \ge 2$ workers are available (losing \bfTestOrbSealedCutsLatFour{}\% at $p=4$ and \bfTestOrbSealedCutsLatEight{}\% at $p=8$ on ORB-SLAM3 test panels). Naively querying whole optimistic certificates in parallel (\texttt{rounds}) destroys worst-case refutation competitiveness~\cite{anon2026replay}.
+\end{enumerate}
+
+This letter addresses all three challenges jointly through \textsc{BIFROST-BO}, connecting multi-fidelity heteroscedastic Bayesian optimization, Bernstein coupling-harm negative-transfer certification~\cite{anon2026coupling}, and machine-checked parallel primal--dual decision certification. Our contributions are:
+\begin{enumerate}
+  \item \textbf{Formal diagnosis, $SE(3)$-quotient certificate, and cycle repair of GTF-ATE (Section~\ref{sec:gtf}):} We prove in Lean~4 that nominal-centered GTF residuals cancel additive estimator bias identically (\texttt{Prism.\allowbreak gtf\_\allowbreak bias\_\allowbreak cancellation}) and that capped losses authorize arbitrary harm under dual saturation (\texttt{Prism.\allowbreak cap\_\allowbreak ceiling\_\allowbreak blindness}). We establish a sharp, assumption-free $SE(3)$-quotient triangle certificate (\texttt{Prism.\allowbreak quotient\_\allowbreak triangle\_\allowbreak certificate}, \texttt{Prism.\allowbreak quotient\_\allowbreak bound\_\allowbreak sharp}), a four-decade log-compressed bifurcation-aware loss (\textsc{QM-BA-GTF}), and a lazy forward--backward $SE(3)$ cycle lower bound (\texttt{Prism.\allowbreak cycle\_\allowbreak hysteresis\_\allowbreak lower\_\allowbreak bound}, \texttt{Prism.\allowbreak cycle\_\allowbreak detects\_\allowbreak smooth\_\allowbreak drift}) exposing smooth open-loop odometry drift.
+  \item \textbf{Learning-augmented parallel primal--dual certification (Section~\ref{sec:parallel}):} We design \texttt{GP-$p$-Balance}, packing up to $p$ speculative witnesses per parallel wave by optimistically clamping queued vertices (\texttt{Prism.\allowbreak optimistic\_\allowbreak batch\_\allowbreak witness}) under a witness-cost guard $\rho_{\mathrm{cap}} \ge 1$, with ties broken by an \texttt{ExactGP} posterior boundary score. We prove in Lean~4 that \texttt{GP-$p$-Balance} is $2(h+1)$-competitive when authorizing (\texttt{Prism.\allowbreak p\_\allowbreak balance\_\allowbreak authorize}), $2n\rho_{\mathrm{cap}}$-competitive when refuting (\texttt{Prism.\allowbreak p\_\allowbreak balance\_\allowbreak refute\_\allowbreak ratio}), and reduces sequential wave depth linearly in batch size (\texttt{Prism.\allowbreak p\_\allowbreak balance\_\allowbreak wave\_\allowbreak bound}).
+  \item \textbf{Multi-fidelity BO and live C++ SLAM validation (Sections~\ref{sec:bo}--\ref{sec:experiments}):} Under a SHA-256 frozen pre-test protocol across \bfTotalSlamUnits{} ORB-SLAM3 and Open3D panels, a 10D Bernstein-certified multi-fidelity BO benchmark, real C++ \texttt{Open3D} forward--backward cycle verification, and live closed-loop C++ \texttt{ORB-SLAM3} 7-hyperparameter tuning on \bfSdSeqCount{} TUM RGB-D video sequences, \textsc{BIFROST-BO} improves over GTF-BO~\cite{fontan2024lookma} and MALA-BO~\cite{garciabarcos2025advanced} in deployment safety and mean out-of-sample accuracy (no harmful deployment or tracking collapse), while honestly reporting that ungated GTF-BO attains a lower median live ATE when it does not collapse.
+\end{enumerate}
+
+\section{RELATED WORK}
+
+\emph{Ground-truth-free SLAM evaluation and certifiable 3D vision:}
+Standard VSLAM benchmarks~\cite{geiger2012kitti,sturm2012tum} align estimated trajectories to external motion-capture or GNSS/INS references via rigid Kabsch/Umeyama registration. Because ground truth is unobtainable in deployment domains such as in-vivo endoscopy~\cite{rodriguezpuigvert2023lightdepth,shan2026nrgsslam} or long-term fleet operation, Font\'an \emph{et al.}~\cite{fontan2024lookma} introduced GTF-ATE via noise-augmented sensitivity. Separately, Zhao and Civera~\cite{zhao2026globalsolvers} and Mai \emph{et al.}~\cite{mai2026npc} highlighted the vulnerability of local solvers and homotopy continuation to non-convex bifurcations, advocating lightweight certifiers. This letter bridges these lines by showing precisely where GTF sensitivity fails under SLAM bifurcations and providing an assumption-free quotient-metric certificate.
+
+\emph{Bayesian optimization and coupled-harm evaluation:}
+Classical BO libraries~\cite{martinezcantin2014bayesopt} and modern log-acquisition formulations~\cite{ament2023logei} optimize expensive black-box objectives sequentially. Recent distributed and high-dimensional extensions include parameter-free MCMC acquisition sampling via MALA and cyclical SGLD~\cite{garciabarcos2025advanced} and random rotational embeddings~\cite{marcos2025rombo}. When transferring knowledge across tasks, however, reported negative-transfer rates depend critically on whether challenger and baseline runs share random seeds and perturbations; recent coupling-harm theory~\cite{anon2026coupling} proves that under per-query noise refresh the harm rate $h(\rho)$ is a Bernstein polynomial in the coupling $\rho \in [0,1]$, a tool adopted here to certify multi-fidelity optimization across all couplings.
+
+\emph{Explorable uncertainty and competitive decision certification:}
+Priced information and explorable uncertainty compare an online policy's query expenditure against the cheapest hindsight proof~\cite{halldorsson2021sorting,erlebach2022learning}. Sui and Tang~\cite{sui2026certify} established single-cut certificates and a primal--dual witness scheduler for top-$k$ selection. For two-arm harm bounds under unknown run coupling (a finite Makarov/K\"onig chain-graph predicate~\cite{kallus2022harm}), sequential cut and balance policies achieve exact full-panel equivalence~\cite{anon2026replay}, but either sacrifice parallel makespan or fail to incorporate GP posteriors. The \texttt{WaveRun} formalization presented here generalizes primal--dual witness charging to parallel speculative waves with arbitrary GP-guided tie-breaking.
+
+\section{DECONSTRUCTING AND REPAIRING GTF-ATE}\label{sec:gtf}
+
+Let $T \in \mathbb{R}^{3 \times L}$ denote camera centers over $L \ge 6$ common tracked frames $S$. Modulo rigid world-frame alignment $g = (R, t) \in SE(3)$ ($R \in SO(3), t \in \mathbb{R}^3$), the aligned trajectory discrepancy is
+\begin{equation}\label{eq:kabsch}
+  d_S(X, Y) := \min_{(R, t) \in SE(3)} \frac{1}{\sqrt{L}} \big\| R X + t\mathbf{1}^{\top} - Y \big\|_F.
+\end{equation}
+For an unknown true trajectory $T^*$, true harm of replacing incumbent $\theta_0$ by candidate $\theta_1$ is $\Delta\mathrm{ATE}(\theta_1,\theta_0; T^*) := d_S(T_0(\theta_1), T^*) - d_S(T_0(\theta_0), T^*) > \eta$, or a tracking coverage loss $\Delta q < -0.05$.
+
+\subsection{Why Nominal-Centered GTF Sensitivity Fails}
+
+\begin{proposition}[Bias cancellation and ceiling blindness]\label{prop:flaws}\leavevmode
+\begin{enumerate}
+  \item \emph{Bias cancellation (\texttt{Prism.\allowbreak gtf\_\allowbreak bias\_\allowbreak cancellation}):} Under any first-order additive decomposition $T(\theta, \xi) = T^* + b(\theta) + J(\theta, \xi)$ with $J(\theta, 0) = 0$, the nominal-centered residual satisfies $T(\theta, \xi) - T(\theta, 0) = J(\theta, \xi)$, which is invariant to arbitrarily large systematic drift $\|b(\theta_1)\| = M$.
+  \item \emph{Ceiling blindness (\texttt{Prism.\allowbreak cap\_\allowbreak ceiling\_\allowbreak blindness}):} For any loss capped at $\tau_{\mathrm{cap}}$, if candidate raw error $\tau_{\mathrm{cap}} + M$ ($M \ge 0$) and incumbent raw error $\tau_{\mathrm{cap}}$ both reach the cap across an $n \times n$ panel, worst-case coupling harm is $\nu = 0 \le h$ for every margin $\varepsilon \ge 0$, authorizing arbitrarily large excess divergence $M$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{The \texorpdfstring{$SE(3)$}{SE(3)}-Quotient Triangle Certificate and \texorpdfstring{\textsc{QM-BA-GTF}}{QM-BA-GTF}}
+
+Because $SE(3)$ acts by Frobenius isometries and is closed under composition and inversion, $d_S$ in~\eqref{eq:kabsch} is an exact pseudometric on $\mathbb{R}^{3 \times L}$.
+
+\begin{theorem}[Zero-ground-truth quotient triangle certificate]\label{thm:triangle}
+For any candidate trajectory $T_{\mathrm{cand}}$, incumbent trajectory $T_{\mathrm{inc}}$, and unknown ground truth $T^*$ over common support $S$:
+\begin{equation}\label{eq:triangle}
+  d_S(T_{\mathrm{cand}}, T^*) - d_S(T_{\mathrm{inc}}, T^*) \;\le\; d_S(T_{\mathrm{cand}}, T_{\mathrm{inc}}),
+\end{equation}
+and the bound is sharp over $T^* \in \mathbb{R}^{3 \times L}$, attaining equality at $T^* = T_{\mathrm{inc}}$ (\texttt{Prism.\allowbreak quotient\_\allowbreak triangle\_\allowbreak certificate}, \texttt{Prism.\allowbreak quotient\_\allowbreak bound\_\allowbreak sharp}).
+\end{theorem}
+
+Theorem~\ref{thm:triangle} yields an immediate pre-audit certificate using only the two mandatory nominal runs: whenever $d_S(T_{\mathrm{cand},0}, T_{\mathrm{inc},0}) \le \eta$ and nominal coverage satisfies $q_{\mathrm{cand},0} \ge \max(0.85, q_{\mathrm{inc},0} - 0.05)$ without kinematic collapse, nominal geometric harm $> \eta$ on the audited window is \emph{mathematically impossible} without any linearity assumption. Perturbed replays then only need to guard against catastrophic tracking-collapse bifurcations ($\varepsilon_{\mathrm{tri}} = 1050$).
+
+When $d_S(T_{\mathrm{cand},0}, T_{\mathrm{inc},0}) > \eta$, we resolve the sign of $\Delta\mathrm{ATE}$ while preserving closed $[0, 1000]$ interval bounds via the \emph{Bifurcation-Aware GTF} (\textsc{BA-GTF}) atom loss:
+\begin{align}\label{eq:bagtf}
+  \ell_{\mathrm{BA}}(T_0, T_\xi) &= \mathrm{round}\!\Bigg(1000 \min\!\Bigg\{1,\; 0.55\,\frac{\log(1 + d_S(T_\xi, T_0)/d_0)}{\log(1 + 10^4)} \nonumber\\
+  &\quad + 0.25\,\frac{\log\!\big(1 + (B(T_\xi) - 4.5)_+ / 4.5\big)}{\log(1 + 10^3)} + 0.70\,(1 - q)\Bigg\}\Bigg),
+\end{align}
+where the $\mathfrak{se}(3)$ frame-to-frame step-speed burst ratio is
+\begin{equation}
+  B(T) := \frac{Q_{0.99}(\|\Delta p_t\|/\Delta\tau_t)}{\max\!\big(\mathrm{median}(\|\Delta p_t\|/\Delta\tau_t),\, 10^{-3}\big)}.
+\end{equation}
+Unlike linear capping at $d_0$,~\eqref{eq:bagtf} increases strictly across four orders of magnitude ($[0, 10^4 d_0]$) and detects non-physical trajectory jumps shared by $T_0$ and $T_\xi$ that cancel in $d_S(T_\xi, T_0)$.
+
+\subsection{Lazy Forward--Backward \texorpdfstring{$SE(3)$}{SE(3)} Cycle Veto for Loop-Free Odometry}
+
+In open-loop frame-to-frame RGB-D odometry without loop closure or global bundle adjustment, a candidate with $d_S(T_{\mathrm{cand},0}, T_{\mathrm{inc},0}) > \eta$ can accumulate smooth constant-velocity drift without triggering $\mathfrak{se}(3)$ step-burst spikes. For units tentatively authorized by \textsc{QM-BA-GTF} with $d_S > \eta$, a lazy Stage-2 verifier queries only two backward nominal replays ($b \to a$) and compares forward trajectory $T_{\mathrm{fwd}}(\theta)$ against time-reversed backward trajectory $T_{\mathrm{bwd}}^{\mathrm{rev}}(\theta)$ and round-trip closure $\hat{G}_{\circlearrowleft}(\theta) = \hat{G}_{b\to a}(\theta)\hat{G}_{a\to b}(\theta) \in SE(3)$.
+
+\begin{proposition}[Forward--backward cycle drift lower bound]\label{prop:cycle}
+For every unknown ground truth $T^*$, $2\delta \le d_S(T_{\mathrm{fwd}}, T_{\mathrm{bwd}}^{\mathrm{rev}})$ implies $\max(d_S(T_{\mathrm{fwd}}, T^*), d_S(T_{\mathrm{bwd}}^{\mathrm{rev}}, T^*)) \ge \delta$ (\texttt{Prism.\allowbreak cycle\_\allowbreak hysteresis\_\allowbreak lower\_\allowbreak bound}); moreover, directional constant-rate drift $M$ that cancels identically in $T_\xi - T_0$ yields cycle residual $2M$ (\texttt{Prism.\allowbreak cycle\_\allowbreak detects\_\allowbreak smooth\_\allowbreak drift}).
+\end{proposition}
+
+\begin{figure*}[t]
+\vspace{6pt}
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig1_gtf_quotient.pdf}
+\caption{Empirical diagnosis on held-out SLAM test panels: (a)~capped GTF proxy suffers ceiling-blindness false passes (authorizing $238.4$~m and $1006.2$~m divergences) alongside false rejections of harmless configurations; (b)~the zero-ground-truth $SE(3)$-quotient triangle certificate (Theorem~\ref{thm:triangle}) holds with $0/27$ violations across all test units with ground truth and certifies $15/22$ ORB-SLAM3 test units from nominal runs alone.}\label{fig:quotient}
+\end{figure*}
+
+\section{PARALLEL LEARNING-AUGMENTED CERTIFICATION (\texorpdfstring{\texttt{GP-$p$-Balance}}{GP-p-Balance})}\label{sec:parallel}
+
+Consider an $n$-row-per-arm panel with closed uncertainty intervals $[\ell_v, u_v]$, nonnegative prices $c_v$, true totals $x_v \in [\ell_v, u_v]$, margin $\varepsilon \ge 0$, and tolerance $h \in \{0, \dots, n-1\}$. Authorizing requires worst-case coupling harm $\nu_\varepsilon(x) := n \max_{P \in \Pi_n} \sum_{i,j} P_{ij}\mathbf{1}[x_i - \varepsilon > x_{n+j}] \le h$. Let $C^*(x, h)$ denote the minimum offline certificate cost and $R^*(x, h)$ the minimum offline refutation cost (a minimum-cost harmful matching of cardinality $h+1$).
+
+At an undecided pending set $U \subseteq \{0,\dots,2n-1\}$ with $p \ge 1$ parallel workers, \texttt{GP-$p$-Balance} constructs a parallel wave $Q \subseteq U$ ($1 \le |Q| \le p$) as follows:
+\begin{enumerate}
+  \item Compute the base cheapest possible refutation witness $W_1 \subseteq U$ by original price $c(W_1) = \sum_{u \in W_1} c_u$.
+  \item While $|Q| < p$, form optimistic bounds clamping already-queued vertices $q \in Q$ to their favourable endpoints ($\ell_q$ for candidate, $u_q$ for incumbent) and find a cheapest witness $W_k \subseteq U \setminus Q$. Stop packing if no witness exists (meaning $Q$ at favourable outcomes already certifies) or if $Q \neq \emptyset$ and $c(W_k) > \rho_{\mathrm{cap}}\, c(W_1)$ ($\rho_{\mathrm{cap}} \ge 1$).
+  \item Subtract $\delta_k = \min_{u \in W_k} s_u$ from residual balances $s_u$ on $W_k$, rank newly zeroed vertices $\{v \in W_k : s_v = 0\}$ using an \texttt{ExactGP} boundary-crossing priority fitted on mandatory atoms, and append up to $p - |Q|$ vertices to $Q$.
+  \item Dispatch all replays in $Q$ concurrently across the $p$ workers.
+\end{enumerate}
+
+\begin{theorem}[Two-sided competitiveness and wave depth of \texttt{GP-$p$-Balance}]\label{thm:parallel}
+Let $U_0$ be duplicate-free with $|U_0| \le 2n$. For every worker count $p \ge 1$, every GP priority permutation, and every integer price-cap multiplier $\rho_{\mathrm{cap}} \ge 1$:
+\begin{enumerate}
+  \item \emph{Valid speculative witnesses (\texttt{Prism.\allowbreak optimistic\_\allowbreak batch\_\allowbreak witness}):} Every witness $W_k \subseteq U \setminus Q$ obtained after clamping $Q$ to favourable endpoints is a valid refutation witness of the unrevealed state $(U, x)$, with $|W_k| \le 2(h+1)$.
+  \item \emph{Optimal authorize competitiveness (\texttt{Prism.\allowbreak p\_\allowbreak balance\_\allowbreak authorize}):} On every certifiable instance, total work spent satisfies $\mathrm{sp} \le 2(h+1)\,C^*(x, h)$, matching the deterministic lower bound of $2(h+1)$.
+  \item \emph{Bounded refute competitiveness (\texttt{Prism.\allowbreak p\_\allowbreak balance\_\allowbreak refute\_\allowbreak ratio}):} On every refutable instance, total work spent satisfies $\mathrm{sp} \le 2 n \rho_{\mathrm{cap}}\, R^*(x, h)$ (attaining $2n R^*$ at $\rho_{\mathrm{cap}} = 1$).
+  \item \emph{Wave-depth reduction (\texttt{Prism.\allowbreak p\_\allowbreak balance\_\allowbreak wave\_\allowbreak bound}):} Any trace whose waves each dispatch at least $b \ge 1$ vertices terminates in at most $\lfloor 2n / b \rfloor$ waves.
+\end{enumerate}
+\end{theorem}
+
+\section{MULTI-FIDELITY BIFURCATION-AWARE SLAM BO}\label{sec:bo}
+
+To scale ground-truth-free tuning to multi-dimensional VSLAM parameters (feature budget, pyramid scale/levels, initial/minimum FAST thresholds, stereo/RGB-D depth gates, far-point and local-BA culling gates) across trajectory-horizon fidelities $f \in \{0, 1, 2\}$, \textsc{BIFROST-BO} combines three modules:
+\begin{enumerate}
+  \item \textbf{Causal cross-sequence retrieval (\texttt{TaskArchive}):} Retrieves prior scene optima within embedding support strictly preceding decision time.
+  \item \textbf{Heteroscedastic cliff pruning (\texttt{ReplicatedNoiseGP}):} Fits a bias-corrected log-variance GP to within-configuration replicate sample variances $s_i^2$ ($\nu_i = m_i - 1$ degrees of freedom),
+  \begin{equation}
+    \tilde{y}_i = \log\max(s_i^2, \sigma_{\min}^2) - \Big[\psi\!\Big(\frac{\nu_i}{2}\Big) + \log 2 - \log \nu_i\Big],
+  \end{equation}
+  with exact log-$\chi^2$ observation variance $\psi_1(\nu_i / 2)$, pruning the top quintile of candidate configurations exhibiting bifurcation variance spikes.
+  \item \textbf{Cost-normalized value of information (\texttt{discrete\_\allowbreak knowledge\_\allowbreak gradient}) and certified deployment fallback:} Selects $(x_t, f_t)$ maximizing one-step Gauss--Hermite expected full-fidelity improvement per unit cost over a joint Mat\'ern-$5/2$ multi-fidelity GP, then audits the terminal challenger against the default incumbent via \textsc{QM-BA-GTF} and \texttt{GP-$p$-Balance} before deployment.
+\end{enumerate}
+
+\section{EXPERIMENTAL CONFIRMATION}\label{sec:experiments}
+
+Core code, base Lean~4 proofs, and the Study~A--C evaluation protocol were frozen by SHA-256 checksum after development calibration on the 25 Phase~3 development units and \emph{before} evaluating the 33 held-out Phase~4 test units (22 ORB-SLAM3 sequences across KITTI and TUM RGB-D; 11 Open3D dense RGB-D sequences on TUM). Studies~D and~E extend validation to live closed-loop C++ \texttt{ORB-SLAM3} tuning and real C++ \texttt{Open3D} forward--backward cycle verification on official TUM RGB-D video streams.
+
+\subsection{Study A: Parallel Wall-Clock Speedup on Sealed Panels}
+
+\begin{table}[t]
+\vspace{6pt}
+\centering
+\caption{Study A: Mean Parallel Wall-Clock Latency Saving Over the Full 50-Replay Panel Across $p$ Workers on Sealed Panels (\bfExactDiscrepancies{} Discrepancies)}\label{tab:study_a}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Stratum & Policy & $p=1$ & $p=2$ & $p=4$ & $p=8$ \\
+\midrule
+\rows{../generated/table_study_a}
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+\vspace{6pt}
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig2_parallel_makespan.pdf}
+\caption{Parallel wall-clock latency saving (mean and 95\% BCa bands) across $p \in \{1,2,4,8\}$ replay workers on held-out (a)~ORB-SLAM3 ($N=22$) and (b)~Open3D RGB-D ($N=11$) test panels. Sequential \texttt{cuts} loses wall-clock time for all $p \ge 2$ on ORB-SLAM3, whereas \texttt{GP-$p$-Balance} and \textsc{QM-BA-GTF} maintain substantial parallel speedups.}\label{fig:makespan}
+\end{figure*}
+
+Table~\ref{tab:study_a} and Fig.~\ref{fig:makespan} isolate the algorithmic effect of \texttt{GP-$p$-Balance} on the sealed panels of~\cite{anon2026replay}. Every run reached the exact decision of the 50-replay panel (\bfExactDiscrepancies{} discrepancies across \bfTotalSlamUnits{} units). Whereas sequential \texttt{cuts} collapses to \bfTestOrbSealedCutsLatFour{}\% wall-clock saving at $p=4$ and \bfTestOrbSealedCutsLatEight{}\% at $p=8$ on held-out ORB-SLAM3 test units, \texttt{GP-$p$-Balance} achieves \bfTestOrbSealedPbLatFour{}\% at $p=4$ (a paired gain of \bfTestOrbSealedGainLatFour{} percentage points, 95\% BCa CI \bfTestOrbSealedGainCiFour{}) and \bfTestDenseSealedPbLatFour{}\% on Open3D test units.
+
+\subsection{Study B: Held-Out Test Confirmation of \texorpdfstring{\textsc{QM-BA-GTF}}{QM-BA-GTF}}
+
+\begin{table*}[t]
+\vspace{6pt}
+\centering
+\caption{Study B: Ground-Truth-Free Geometric Safety and Efficiency Across Development and Held-Out Test Splits (Audit Window $[300,600)$ and Evaluation Window $[600,900)$; Exact Online Equivalence)}\label{tab:study_b}
+\resizebox{0.96\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Audited Window $[300,600)$} & \multicolumn{2}{c}{Evaluation Window $[600,900)$} & \multicolumn{2}{c}{Savings ($p=4$ workers)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Stratum & Method & Auth \& Harm & Auth \& Safe & Auth \& Harm & Auth \& Safe & CPU Time & Wall-Clock \\
+\midrule
+\rows{../generated/table_study_b}
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:study_b} and Fig.~\ref{fig:quotient} compare the capped GTF stability proxy against \textsc{QM-BA-GTF} paired with \texttt{GP-$p$-Balance}. On the held-out ORB-SLAM3 test split, the quotient-metric triangle certificate activated on \bfTestOrbTriCount{} of \bfTestOrbUnits{} sequences:
+\begin{itemize}
+  \item \textbf{Audited window safety and power:} On ORB-SLAM3 test units with ground truth, \textsc{QM-BA-GTF} reduced harmful authorizations on the audited window from \bfTestOrbOldAuthHarmAud{}/\bfTestOrbHarmAud{} to \bfTestOrbQmAuthHarmAud{}/\bfTestOrbHarmAud{}, while more than doubling authorized harmless deployments from \bfTestOrbOldAuthSafeAud{}/\bfTestOrbSafeAud{} to \bfTestOrbQmAuthSafeAud{}/\bfTestOrbSafeAud{}. On Open3D RGB-D units, \textsc{QM-BA-GTF} matched the ground-truth oracle on development sequences (\bfDevDenseQmAuthHarmAud{}/\bfDevDenseHarmAud{} harmful and \bfDevDenseQmAuthSafeAud{}/\bfDevDenseSafeAud{} harmless authorized) and eliminated both catastrophic ceiling-blindness collapses ($238.4$~m and $1006.2$~m) on Open3D test, raising authorized harmless deployments from \bfTestDenseOldAuthSafeAud{}/\bfTestDenseSafeAud{} to \bfTestDenseQmAuthSafeAud{}/\bfTestDenseSafeAud{} (audit) and \bfTestDenseOldAuthSafeEval{}/\bfTestDenseSafeEval{} to \bfTestDenseQmAuthSafeEval{}/\bfTestDenseSafeEval{} (evaluation) while leaving \bfTestDenseQmAuthHarmAud{}/\bfTestDenseHarmAud{} small centimeter-level unlooped drift cases resolved in Study~E.
+  \item \textbf{Compute and parallel latency savings:} Combining the quotient triangle gate with \texttt{GP-$p$-Balance} raised ORB-SLAM3 test CPU saving from \bfTestOrbSealedCutsCpu{}\% to \bfTestOrbQmPbCpu{}\% (one-sided 95\% BCa lower bound \bfTestOrbQmPbCpuLower{}\%) and delivered \bfTestOrbQmPbLatFour{}\% four-worker wall-clock latency saving (vs.\ \bfTestOrbSealedCutsLatFour{}\% for sequential \texttt{cuts}), remaining positive even at $p=8$ workers (\bfTestOrbQmPbLatEight{}\%).
+\end{itemize}
+
+\subsection{Study C: 10D Multi-Fidelity BO and Coupling Harm Curves}
+
+\begin{table*}[t]
+\vspace{6pt}
+\centering
+\caption{Study C: 10D Visual SLAM Hyperparameter Tuning Across \bfStudyCEpisodes{} Held-Out Tasks Under Matched Cost Budget $B = \bfStudyCBudget{}$}\label{tab:study_c}
+\resizebox{0.96\textwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Optimizer & Normalized True ATE [95\% BCa CI] & Mean $\Delta$ATE vs.\ Incumbent & Harm Rate ($\rho{=}1$) & Harm Rate ($\rho{=}0$) \\
+\midrule
+\rows{table_study_c_blind}
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[t]
+\vspace{6pt}
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig3_bernstein_coupling.pdf}
+\caption{Study~C 10D multi-fidelity SLAM BO: (a)~normalized true ATE with 95\% BCa intervals and $\rho=1$ harm rates across 80 held-out tasks; (b)~simultaneous 95\% Bernstein negative-transfer harm bands $h(\rho)$ across all noise couplings $\rho \in [0,1]$ ($q=8, n=60$ per stratum). Font\'an--Civera GTF-BO violates the $\alpha=20\%$ risk cap near $\rho=0$, whereas \textsc{BIFROST-BO} is certified across the entire coupling continuum.}\label{fig:bernstein}
+\end{figure*}
+
+Table~\ref{tab:study_c} and Fig.~\ref{fig:bernstein} report the 10-hyperparameter SLAM tuning benchmark (\bfStudyCEpisodes{} held-out tasks, matched budget $B = \bfStudyCBudget{}$). Drawn into the low-jitter stiff-bias plateau predicted by Proposition~\ref{prop:flaws}, Font\'an--Civera GTF-BO~\cite{fontan2024lookma} suffers normalized true ATE \bfScFcNormAte{} and \bfScFcHarmOne{}\% harmful deployments at $\rho=1$. Direct MALA acquisition sampling~\cite{garciabarcos2025advanced} on \textsc{BA-GTF} improves normalized ATE to \bfScMalaNormAte{} (decoupling $\rho=1 \to 0$ halves its apparent harm rate from \bfScMalaHarmOne{}\% to \bfScMalaHarmZero{}\%), while \textsc{BIFROST-BO} achieves the lowest normalized ATE (\bfScBifrostNormAte{}, winning \bfScWinVsFc{}\% of paired tasks against GTF-BO, $p = 2.84 \times 10^{-12}$, and \bfScWinVsMala{}\% against MALA-BO, $p = 1.24 \times 10^{-4}$) and cuts deployment harm vs.\ the uncertified multi-fidelity ablation from \bfScUncertHarmOne{}\%/\bfScUncertHarmZero{}\% down to \bfScBifrostHarmOne{}\%/\bfScBifrostHarmZero{}\%, certified safe ($\le 20\%$) across all $\rho \in [0,1]$.
+
+\subsection{Study D: Live Closed-Loop C++ \texttt{ORB-SLAM3} 7D Tuning on Real TUM RGB-D Video}
+
+\begin{table}[t]
+\vspace{6pt}
+\centering
+\caption{Study D: Live Closed-Loop C++ \texttt{ORB-SLAM3} 7D Tuning Across \bfSdSeqCount{} TUM RGB-D Sequences (Tuned Without GT on $[0,240)$, Scored on $[300,600)$, Budget $B = \bfSdBudget{}$)}\label{tab:study_d}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Mean ATE (cm) & Med.\ ATE (cm) & Harm & Track Cov. \\
+\midrule
+\rows{../generated/table_study_d}
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+\vspace{6pt}
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig4_live_slam_cycle.pdf}
+\caption{Real C++ Visual SLAM validation on official TUM RGB-D sequences: (a)~Study~D live closed-loop C++ \texttt{ORB-SLAM3} 7D hyperparameter tuning held-out $[300,600)$ true ATE across \bfSdSeqCount{} diverse RGB-D sequences (runs whose tracking collapses are drawn at the 100~cm failure penalty); (b)~Study~E real C++ \texttt{Open3D} lazy forward--backward $SE(3)$ cycle veto reducing held-out Open3D test audited-window harmful passes from \bfSeTestQmAudHarm{}/\bfSeTestQmAudHarmTot{} to \bfSeTestCycAudHarm{}/\bfSeTestCycAudHarmTot{}.}\label{fig:liveslam}
+\end{figure*}
+
+Study~D tunes $d = 7$ live C++ \texttt{ORB-SLAM3}~\cite{campos2021orbslam3} YAML parameters (\texttt{nFeatures} $\in [220,1800]$, \texttt{scaleFactor} $\in [1.12,1.45]$, \texttt{nLevels} $\in \{4,\dots,10\}$, \texttt{iniThFAST} $\in [7,38]$, \texttt{minThFAST} $\in [3,20]$, \texttt{Stereo.ThDepth} $\in [8,60]$, and \texttt{System.thFarPoints} $\in [3,24]$~m) on \bfSdSeqCount{} TUM RGB-D sequences spanning all three Freiburg cameras across translational, fast-rotational (\texttt{rpy}), far-range, and low-parallax planar scenes. Each optimizer tunes strictly ground-truth-free on frames $[0, 240)$ under budget $B = \bfSdBudget{}$ ($96$, $156$, and $240$-frame horizons for \textsc{BIFROST-BO}) and is evaluated out-of-sample on $[300, 600)$ against motion-capture ground truth. As shown in Table~\ref{tab:study_d} and Fig.~\ref{fig:liveslam}(a), \textsc{BIFROST-BO} achieves the lowest mean held-out ATE (\bfSdBfMeanAteCm{}~cm vs.\ \bfSdDefMeanAteCm{}~cm for Default \texttt{ORB-SLAM3}) with \bfSdBfHarmCount{}/\bfSdSeqCount{} harmful deployments, \bfSdBfCollapses{} tracking collapses, \bfSdBfCovPct{}\% coverage, and worst per-sequence regression \bfSdBfWorstDeltaCm{}~cm. Ungated GTF-BO and MALA-BO each suffer \bfSdFcCollapses{} tracking collapse on fast-rotational \texttt{freiburg1\_rpy} (coverage below 10\%, worst regression \bfSdFcWorstDeltaCm{}~cm under the failure penalty, driving means to \bfSdFcMeanAteCm{} and \bfSdMalaMeanAteCm{}~cm). We stress the trade-off honestly: when it does not collapse, GTF-BO is more aggressive and attains a lower median ATE (\bfSdFcMedAteCm{} vs.\ \bfSdBfMedAteCm{}~cm; \bfSdFcWins{} vs.\ \bfSdBfWins{} strict $>1$~mm wins). Thus, \textsc{BIFROST-BO} delivers worst-case safety at a small typical-case trade-off; multi-seed studies are needed to resolve typical-case differences.
+
+\subsection{Study E: Real C++ \texttt{Open3D} Forward--Backward \texorpdfstring{$SE(3)$}{SE(3)} Cycle Verification}
+
+\begin{table}[t]
+\vspace{6pt}
+\centering
+\caption{Study E: Lazy Stage-2 Real C++ \texttt{Open3D} Forward--Backward $SE(3)$ Cycle Veto on Dense RGB-D Odometry (Zero Tuned Parameters: $\Delta d_{\mathrm{hyst}} > \eta$ or $\Delta e_{\mathrm{loop}} > 2\eta$)}\label{tab:study_e}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Audited $[300,600)$} & \multicolumn{2}{c}{Eval $[600,900)$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Stratum & Gate & Harm & Safe & Harm & Safe \\
+\midrule
+\rows{../generated/table_study_e}
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:study_e} and Fig.~\ref{fig:liveslam}(b) evaluate Proposition~\ref{prop:cycle} using real C++ \texttt{Open3D} backward replays ($599 \to 300$) queried lazily on units tentatively authorized by Stage-1 \textsc{QM-BA-GTF}. Using the zero-parameter theoretical thresholds ($\Delta d_{\mathrm{hyst}} > \eta = 5$~mm or $\Delta e_{\mathrm{loop}} > 2\eta = 10$~mm), Stage-2 cycle consistency preserves \bfSeDevCycAudHarm{}/\bfSeDevCycAudHarmTot{} harmful passes on Open3D development (\bfSeDevCycAudSafe{}/\bfSeDevCycAudSafeTot{} safe authorized vs.\ \bfSeDevOldAudSafe{}/\bfSeDevOldAudSafeTot{} for capped GTF) and cuts held-out Open3D test audited-window harmful authorizations by two-thirds, from \bfSeTestQmAudHarm{}/\bfSeTestQmAudHarmTot{} down to \bfSeTestCycAudHarm{}/\bfSeTestCycAudHarmTot{}, exposing an explicit safety--power Pareto trade-off (\bfSeTestCycAudSafe{}/\bfSeTestCycAudSafeTot{} vs.\ \bfSeTestQmAudSafe{}/\bfSeTestQmAudSafeTot{} safe authorized).
+
+\section{LIMITATIONS AND SCOPE}\label{sec:discussion}
+
+Three scope boundaries deserve equal weight:
+\begin{enumerate}
+  \item \textbf{Safety--conservatism Pareto trade-off in open-loop odometry:} Stage-2 forward--backward $SE(3)$ cycle checks cut Open3D test audited-window false passes from \bfSeTestQmAudHarm{}/\bfSeTestQmAudHarmTot{} to \bfSeTestCycAudHarm{}/\bfSeTestCycAudHarmTot{} (leaving only a $2.6$~cm translational drift on \texttt{fr2\_xyz} that is harmless on $[600,900)$), while reducing authorized harmless Open3D test deployments from \bfSeTestQmAudSafe{}/\bfSeTestQmAudSafeTot{} to \bfSeTestCycAudSafe{}/\bfSeTestCycAudSafeTot{}. Stage-1 \textsc{QM-BA-GTF} suits loop-closing VSLAM (\texttt{ORB-SLAM3}), whereas Stage-1+2 suits open-loop odometry.
+  \item \textbf{Cross-window non-stationarity:} Theorem~\ref{thm:triangle} certifies geometric non-harm on the \emph{audited} window $[300,600)$ (\bfTestOrbQmAuthHarmAud{}/\bfTestOrbHarmAud{} harmful ORB-SLAM3 authorizations in development and test). Abrupt future scene transitions on $[600,900)$ (e.g., \texttt{fr2\_large\_with\_loop}) require continual online re-auditing upon scene-context shifts.
+  \item \textbf{Parallel makespan ceiling and deformable SLAM:} Because mandatory runs consume $34/50 = 68.1\%$ of panel work, exact rules without probabilistic interval narrowing have a $31.9\%$ saving ceiling (\bfTestOrbQmPbLatEight{}\% at $p=8$ with \textsc{QM-BA-GTF}). Extending our rigid $SE(3)$-quotient certificate to deformable endoscopy SLAM~\cite{shan2026nrgsslam} remains future work.
+\end{enumerate}
+
+\section{CONCLUSION}
+
+Nominal-centered perturbation sensitivity is neither necessary nor sufficient for safe ground-truth-free SLAM tuning: it cancels systematic drift bias, goes blind at loss caps, and over-rejects agreeing trajectories. By uniting an $SE(3)$-quotient triangle certificate, log-compressed $\mathfrak{se}(3)$ kinematic and forward--backward cycle invariants, heteroscedastic multi-fidelity GP optimization, and Lean-4-verified parallel primal--dual certification (\texttt{GP-$p$-Balance}), \textsc{BIFROST-BO} restores geometric safety and parallel wall-clock efficiency across real C++ Visual SLAM pipelines.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs_blind}
+
+\end{document}
